@@ -454,4 +454,68 @@ const revealObserver=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.
 document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.add("reveal");revealObserver.observe(el);});
 // Expose inline-handler functions from this classic script.
 </script>
+
+<style>
+#pageScrollControl{
+  position:fixed;right:16px;bottom:20px;z-index:9999;
+  border:1px solid #e7c27a;border-radius:30px;
+  padding:12px 18px;background:linear-gradient(135deg,#f3d99c,#bd8740);
+  color:#25150d;font-weight:700;box-shadow:0 5px 22px #0008;
+  cursor:pointer
+}
+</style>
+<button id="pageScrollControl" type="button" aria-label="Pause or resume automatic page scrolling">⏸ Pause Scroll</button>
+<script>
+(function(){
+  let scrolling=false, frame=null, lastTime=0, startTimer=null;
+  const speed=24;
+  const button=document.getElementById("pageScrollControl");
+
+  function stopScroll(){
+    scrolling=false;
+    if(frame!==null) cancelAnimationFrame(frame);
+    frame=null;
+    if(startTimer!==null) clearTimeout(startTimer);
+    startTimer=null;
+    button.textContent="▶ Resume Scroll";
+  }
+  function step(time){
+    if(!scrolling)return;
+    if(!lastTime)lastTime=time;
+    const delta=Math.min((time-lastTime)/1000,0.05);
+    lastTime=time;
+    const bottom=document.documentElement.scrollHeight-window.innerHeight;
+    if(window.scrollY>=bottom-2){stopScroll();return;}
+    window.scrollBy(0,speed*delta);
+    frame=requestAnimationFrame(step);
+  }
+  function startScroll(){
+    if(scrolling)return;
+    const bottom=document.documentElement.scrollHeight-window.innerHeight;
+    if(window.scrollY>=bottom-2){
+      window.scrollTo({top:0,behavior:"smooth"});
+      startTimer=setTimeout(startScroll,700);
+      return;
+    }
+    scrolling=true;
+    lastTime=0;
+    button.textContent="⏸ Pause Scroll";
+    frame=requestAnimationFrame(step);
+  }
+  button.addEventListener("click",function(){
+    if(scrolling||startTimer!==null) stopScroll();
+    else startScroll();
+  });
+
+  const originalBegin=window.beginWedding;
+  if(typeof originalBegin==="function"){
+    window.beginWedding=function(){
+      originalBegin();
+      if(startTimer!==null)clearTimeout(startTimer);
+      startTimer=setTimeout(function(){startTimer=null;startScroll();},4500);
+    };
+  }
+})();
+</script>
+
 </body></html>
