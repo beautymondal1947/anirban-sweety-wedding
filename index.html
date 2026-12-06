@@ -61,16 +61,49 @@ button,input,textarea{font:inherit}button{cursor:pointer}
 .music-box{max-width:680px;margin:0 auto 20px;padding:16px;border:1px solid #d8b66b77;border-radius:16px;background:#241714;text-align:center}.music-box audio{width:100%;margin-top:10px}.music-box .small{margin-top:8px}
 .photo-placeholder,.upload-label{position:relative}.photo-placeholder input,.upload-label input{display:block!important;position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.upload-label{position:relative;padding:8px 10px;border:1px solid #d8b66b88;border-radius:20px;width:max-content;max-width:100%}
 .photo-card:empty{display:none}@keyframes cinematicRise{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}.photo-card,.food-card,.stall-card{animation:cinematicRise .75s ease both}.photo-grid .photo-card:nth-child(2),.food-list>*:nth-child(2),.stall-list>*:nth-child(2){animation-delay:.12s}.photo-grid .photo-card:nth-child(3),.food-list>*:nth-child(3),.stall-list>*:nth-child(3){animation-delay:.24s}.photo-grid .photo-card:nth-child(4){animation-delay:.36s}.photo-grid .photo-card:nth-child(5){animation-delay:.48s}.photo-grid .photo-card:nth-child(6){animation-delay:.60s}.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s ease}.reveal.visible{opacity:1;transform:none}.cloud-status{font-size:11px;color:var(--gold);text-align:center;margin:8px}.photo-card .upload-label{z-index:3}.admin .small{overflow-wrap:anywhere}
+
+/* Cinematic wedding opening */
+#welcomeCover{background:
+ radial-gradient(ellipse at 50% 15%,#8b4a35 0%,#3b1c20 38%,#10090d 100%)!important;
+ overflow:auto;isolation:isolate}
+#welcomeCover:before,#welcomeCover:after{content:"✦";position:absolute;color:#f2d28c66;font-size:clamp(34px,7vw,72px);animation:coverFloat 6s ease-in-out infinite;pointer-events:none}
+#welcomeCover:before{left:8%;top:12%}#welcomeCover:after{right:9%;bottom:12%;animation-delay:2s}
+@keyframes coverFloat{50%{transform:translateY(-18px) rotate(25deg);opacity:.45}}
+.cover-shell{position:relative;z-index:1;width:min(100%,620px);padding:clamp(22px,5vw,42px);border:1px solid #f1d28c99;border-radius:28px;background:linear-gradient(145deg,#21100feF,#140b0deF);box-shadow:0 25px 100px #000b,0 0 50px #d5a85a22;animation:coverEnter 1.1s ease both}
+@keyframes coverEnter{from{opacity:0;transform:translateY(28px) scale(.96)}to{opacity:1;transform:none}}
+.cover-kicker{color:#f1d28c;letter-spacing:4px;font-size:10px}
+.cover-portrait{width:min(100%,360px);height:clamp(180px,48vw,300px);margin:20px auto 18px;border-radius:20px;border:1px solid #f0d18b99;overflow:hidden;position:relative;background:radial-gradient(circle at 50% 35%,#87523b,#32191b 70%,#160d12);box-shadow:0 12px 35px #0008}
+.cover-portrait img{width:100%;height:100%;object-fit:cover;display:none}
+.cover-placeholder{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#f4d99e;text-align:center;padding:18px}
+.cover-placeholder .cover-heart{font-size:58px;text-shadow:0 0 28px #e8bd6a88}
+.cover-placeholder span{font-size:11px;letter-spacing:2px;color:#e9cf9d;margin-top:10px}
+.cover-title{font-family:"Playfair Display","Noto Sans Bengali",serif;color:#f5dca6;font-size:clamp(35px,9vw,62px);line-height:1.08;margin:15px 0;text-shadow:0 5px 28px #000}
+.cover-subtitle{color:#f7ead5;line-height:1.9;margin:0 auto 24px;font-size:14px}
+.cover-start{font-size:14px!important;padding:14px 28px!important;box-shadow:0 8px 26px #d5a85a33}
+.cover-foot{margin-top:18px;color:#cdb58e;font-size:10px;letter-spacing:2px}
+.admin-cover-preview{width:min(100%,260px);height:145px;object-fit:cover;border:1px solid #d8b66b88;border-radius:12px;display:block;margin:10px 0}
+.admin-cover-placeholder{width:min(100%,260px);height:110px;border:1px dashed #d8b66b88;border-radius:12px;display:grid;place-items:center;color:#d9c5a8;margin:10px 0;background:#100b0a}
+@media(max-width:620px){.cover-shell{border-radius:22px}.cover-portrait{height:190px}.cover-title{font-size:38px}}
+
 @media(max-width:620px){.photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card-grid,.stall-list,.food-list,.field-grid{grid-template-columns:1fr}.photo-card{min-height:110px}.photo-card img{min-height:110px}.topbar{padding:9px}.brand{font-size:13px}.pill,.btn{padding:7px 10px;font-size:11px}}
 </style>
 </head>
 <body>
-<div id="welcomeCover" style="position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 50% 35%,#5b2a24 0,#1d1210 48%,#100c0b 100%);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px">
- <div style="max-width:560px;border:1px solid #e7c27a88;border-radius:24px;padding:38px 24px;background:#140d0ddd;box-shadow:0 20px 80px #0009">
-  <div style="color:#e7c27a;letter-spacing:4px;font-size:11px">✦ WITH LOVE & BLESSINGS ✦</div>
-  <div style="font-family:'Playfair Display',serif;color:#f3d99c;font-size:clamp(34px,9vw,58px);margin:22px 0">Anirban ♥ Sweety</div>
-  <div style="color:#fff8e9;line-height:1.8;margin-bottom:24px">একটি নতুন পথচলার সূচনা<br><span style="font-size:13px;color:#d8c8b4">A beautiful celebration begins here</span></div>
-  <button class="btn gold" style="font-size:15px;padding:14px 25px" onclick="beginWedding()">▶ Start Celebration / অনুষ্ঠান শুরু করুন</button>
+<div id="welcomeCover">
+ <div class="cover-shell">
+  <div class="cover-kicker">✦ WITH LOVE & BLESSINGS ✦</div>
+  <div class="cover-portrait" id="coverPortrait">
+   <img id="coverPhotoDisplay" alt="Anirban and Sweety wedding portrait">
+   <div class="cover-placeholder" id="coverPhotoPlaceholder">
+    <div class="cover-heart">♥</div>
+    <div style="font-family:'Playfair Display',serif;font-size:22px">A Beautiful Beginning</div>
+    <span>ANIRBAN ♥ SWEETY</span>
+   </div>
+  </div>
+  <div class="cover-title">Anirban <span style="color:#e7c27a">♥</span> Sweety</div>
+  <div class="cover-subtitle">একটি নতুন পথচলার সূচনা<br><span style="font-size:12px;color:#d8c8b4">A beautiful celebration begins here</span></div>
+  <button class="btn gold cover-start" onclick="beginWedding()">▶ Start Celebration / অনুষ্ঠান শুরু করুন</button>
+  <div class="cover-foot">A DAY TO REMEMBER • A LOVE TO CELEBRATE</div>
  </div>
 </div>
 
@@ -162,6 +195,15 @@ button,input,textarea{font:inherit}button{cursor:pointer}
  <div class="admin-wrap">
   <div class="admin-head"><div><h2>MASTER EDIT PANEL</h2><div class="small" data-bn="এখান থেকে ওয়েবসাইটের লেখা, ছবি, স্টল ও খাবার পরিবর্তন করুন।" data-en="Edit all text, photos, stalls and food items here.">এখান থেকে ওয়েবসাইটের লেখা, ছবি, স্টল ও খাবার পরিবর্তন করুন।</div></div><button class="btn" onclick="closeAdmin()">✕ Close</button></div>
   <p class="small">Firebase চালু ও Admin login সফল হলে পরিবর্তনগুলি অনলাইনে সেভ হবে এবং অন্য দর্শকরাও দেখতে পাবেন। Offline অবস্থায় পরিবর্তন শুধু এই ফোনে থাকতে পারে।</p>
+  <h3>💍 Opening Cover Photo / বর-কনের প্রথম ছবি</h3>
+  <div class="admin-row">
+   <p class="small">QR কোড স্ক্যান করলে প্রথমে এই ছবিটি দেখা যাবে। Admin Panel থেকে যেকোনো সময় ছবি Upload বা Change করতে পারবেন।</p>
+   <div id="coverAdminPreview"></div>
+   <div class="row-actions">
+    <label class="btn gold">📷 ছবি Upload / Change<input id="coverPhotoInput" type="file" accept="image/*" style="display:none" onchange="uploadCoverPhoto(event)"></label>
+    <button class="btn" onclick="removeCoverPhoto()">Remove Cover Photo</button>
+   </div>
+  </div>
   <h3>🎵 গান যোগ করুন / Add Wedding Song</h3>
   <div class="admin-row">
    <div class="field"><label>গানের নাম / Song title</label><input id="songTitleInput" placeholder="যেমন: আমাদের প্রিয় গান / Song name"></div>
@@ -201,7 +243,7 @@ try {
 } catch(e){console.error("Firebase initialization:",e);cloudReady=false;}
 const WA_NUMBER="918240214646";
 const defaultData={
- lang:"bn",songTitle:"",musicUrl:"",names:{bn:"অনির্বাণ ♥ সুইটি",en:"Anirban ♥ Sweety"},
+ lang:"bn",songTitle:"",musicUrl:"",coverPhoto:"",names:{bn:"অনির্বাণ ♥ সুইটি",en:"Anirban ♥ Sweety"},
  heroTag:{bn:"দুটি মন, একসাথে নতুন স্বপ্নের পথে। আপনাদের উপস্থিতি ও আশীর্বাদ আমাদের আনন্দকে পূর্ণতা দেবে।",en:"Two hearts, one beautiful journey. Your presence and blessings will make our celebration complete."},
  slides:[
   {title:{bn:"আমাদের গল্প",en:"Our Story"},sub:{bn:"দুটি হৃদয়ের সুন্দর পথচলা",en:"The beautiful journey of two hearts"},photos:[]},
@@ -255,7 +297,8 @@ function renderSlides(){let nav="",body="";data.slides.forEach((s,i)=>{nav+=`<bu
 function renderStalls(){document.getElementById("stallList").innerHTML=data.stalls.map((s,i)=>`<article class="stall-card"><h3>${esc(txt(s.name))}</h3><div class="photo-grid">${sixPhotos(s.photos,"stall:"+i,txt(s.name))}</div></article>`).join("")}
 function renderFood(){document.getElementById("foodList").innerHTML=data.food.map((c,i)=>{c.photos=c.photos||[];return `<article class="food-card"><h3>${esc(txt(c.name))}</h3><ul style="padding-left:20px;color:#eadbc7;line-height:1.9;font-size:13px">${c.items.map(it=>`<li>${esc(txt(it))}</li>`).join("")}</ul><div class="photo-grid">${sixPhotos(c.photos,"food:"+i,txt(c.name))}</div></article>`}).join("")}
 function renderFamily(){document.getElementById("familyPhotos").innerHTML=sixPhotos(data.familyPhotos,"family","Family photo")}
-function render(){applyStatic();renderSlides();renderStalls();renderFood();renderFamily();document.getElementById("autoBtn").textContent=autoOn?(lang==="bn"?"⏸ অটো প্লে বন্ধ":"⏸ Pause Auto Play"):(lang==="bn"?"▶ অটো প্লে চালু":"▶ Start Auto Play")}
+function renderCoverPhoto(){const img=document.getElementById("coverPhotoDisplay"),ph=document.getElementById("coverPhotoPlaceholder");if(!img||!ph)return;if(data.coverPhoto){img.src=data.coverPhoto;img.style.display="block";ph.style.display="none";}else{img.removeAttribute("src");img.style.display="none";ph.style.display="flex";}}
+function render(){applyStatic();renderSlides();renderStalls();renderFood();renderFamily();renderCoverPhoto();document.getElementById("autoBtn").textContent=autoOn?(lang==="bn"?"⏸ অটো প্লে বন্ধ":"⏸ Pause Auto Play"):(lang==="bn"?"▶ অটো প্লে চালু":"▶ Start Auto Play")}
 function showSlide(i){currentSlide=(i+data.slides.length)%data.slides.length;renderSlides()}
 function nextSlide(){showSlide(currentSlide+1)}function prevSlide(){showSlide(currentSlide-1)}
 function toggleAuto(){autoOn=!autoOn;if(autoTimer)clearInterval(autoTimer);autoTimer=null;if(autoOn)startAuto();render()}
@@ -279,6 +322,32 @@ async function seedCloudFromLocal(){
   await db.collection("wedding").doc("site").set({payload:data,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
   toast("প্রাথমিক ডেটা Cloud-এ সেভ হয়েছে");
  }catch(e){seedStarted=false;console.error(e);toast("প্রাথমিক Cloud setup ব্যর্থ: "+(e.code||"check rules/storage"));}
+}
+async function uploadCoverPhoto(ev){
+ const f=ev.target.files&&ev.target.files[0];if(!f)return;
+ if(!currentUser||!adminMode){toast("Admin login required");return;}
+ if(!f.type.startsWith("image/")){toast("একটি ছবি বেছে নিন / Choose an image");return;}
+ try{
+  toast("Opening photo আপলোড হচ্ছে...");
+  const oldUrl=data.coverPhoto||"";
+  const safeName=(f.name||"cover.jpg").replace(/[^a-zA-Z0-9._-]/g,"_");
+  const ref=storage.ref().child(`wedding/photos/opening-cover-${Date.now()}-${safeName}`);
+  const uploaded=await ref.put(f,{contentType:f.type});
+  data.coverPhoto=await uploaded.ref.getDownloadURL();
+  await persist();renderCoverPhoto();buildAdmin();
+  if(oldUrl&&oldUrl!==data.coverPhoto)await deleteCloudFile(oldUrl);
+  toast("Opening photo সেভ হয়েছে");
+ }catch(e){console.error(e);toast("ছবি আপলোড হয়নি: "+(e.code||"Storage rules দেখুন"));}
+}
+async function removeCoverPhoto(){
+ if(!currentUser||!adminMode){toast("Admin login required");return;}
+ const oldUrl=data.coverPhoto||"";data.coverPhoto="";
+ await persist();renderCoverPhoto();buildAdmin();if(oldUrl)await deleteCloudFile(oldUrl);
+ toast("Opening photo সরানো হয়েছে");
+}
+function renderCoverAdminPreview(){
+ const box=document.getElementById("coverAdminPreview");if(!box)return;
+ box.innerHTML=data.coverPhoto?`<img class="admin-cover-preview" src="${esc(data.coverPhoto)}" alt="Opening cover preview">`:`<div class="admin-cover-placeholder">এখনও Cover Photo Upload করা হয়নি</div>`;
 }
 async function uploadPhoto(ev,owner,idx){
  const f=ev.target.files&&ev.target.files[0];if(!f)return;
@@ -317,6 +386,7 @@ function beginWedding(){const cover=document.getElementById("welcomeCover");if(c
 function startExperience(){const a=document.getElementById("weddingAudio");if(a.src){a.play().catch(()=>toast("গান চালাতে আবার Play চাপুন"));}else{toast("এখনও গান যোগ করা হয়নি");}if(!autoOn){autoOn=true;startAuto();render();}document.getElementById("moments").scrollIntoView({behavior:"smooth"});}
 function field(label,key,val,area=false){return `<div class="field"><label>${label}</label>${area?`<textarea data-key="${key}">${esc(val)}</textarea>`:`<input data-key="${key}" value="${esc(val)}">`}</div>`}
 function buildAdmin(){
+ renderCoverAdminPreview();
  const songTitle=document.getElementById("songTitleInput");if(songTitle)songTitle.value=data.songTitle||"";
  let m=document.getElementById("mainFields");m.innerHTML=
  field("বর-কনের নাম বাংলা","names.bn",data.names.bn)+field("Couple names English","names.en",data.names.en)+
@@ -358,7 +428,7 @@ function openWhatsApp(msg){window.open("https://wa.me/"+WA_NUMBER+"?text="+encod
 function exportBackup(){let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="anirban-sweety-wedding-backup.json";a.click();URL.revokeObjectURL(a.href)}
 function importBackup(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{data=Object.assign(clone(defaultData),JSON.parse(r.result));persist();buildAdmin();render();toast("Backup restored")}catch(e){toast("Invalid backup file")}};r.readAsText(f)}
 function resetAll(){if(confirm("সব পরিবর্তন মুছে ডেমো কনটেন্ট ফিরিয়ে আনবেন?")){data=clone(defaultData);persist();buildAdmin();render()}}
-render();startAuto();loadSong();
+render();renderCoverPhoto();startAuto();loadSong();
 // Realtime cloud sync: every visitor receives admin edits immediately.
 if(cloudReady){
  document.getElementById("cloudStatus").textContent="☁ Live cloud sync enabled";
