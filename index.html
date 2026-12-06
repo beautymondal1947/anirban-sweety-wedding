@@ -353,7 +353,7 @@ async function uploadCoverPhoto(ev){
   await persist();renderCoverPhoto();buildAdmin();
   if(oldUrl&&oldUrl!==data.coverPhoto)await deleteCloudFile(oldUrl);
   toast("Opening photo সেভ হয়েছে");
- }catch(e){console.error(e);toast("ছবি আপলোড হয়নি: "+(e.code||"Storage rules দেখুন"));}
+ }catch(e){console.error("COVER UPLOAD ERROR:",e);toast("Cover upload failed | "+(e.code||"No error code")+" | "+(e.message||String(e)));}
 }
 async function removeCoverPhoto(){
  if(!currentUser||!adminMode){toast("Admin login required");return;}
@@ -379,7 +379,7 @@ async function uploadPhoto(ev,owner,idx){
   const url=await uploaded.ref.getDownloadURL();
   const arr=type==="slide"?data.slides[+n].photos:type==="stall"?data.stalls[+n].photos:type==="food"?(data.food[+n].photos||(data.food[+n].photos=[])):data.familyPhotos;
   const oldUrl=arr[idx];arr[idx]=url;await persist();if(oldUrl&&oldUrl!==url)await deleteCloudFile(oldUrl);render();
- }catch(e){console.error(e);toast("ছবি আপলোড হয়নি: "+(e.code||"check Firebase Storage rules"));}
+ }catch(e){console.error("PHOTO UPLOAD ERROR:",e);toast("ছবি আপলোড হয়নি | "+(e.code||"No error code")+" | "+(e.message||String(e)));}
 }
 const MUSIC_DB="AnirbanSweetyMedia",MUSIC_STORE="media";let musicUrl=null;
 function openMediaDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(MUSIC_DB,1);req.onupgradeneeded=()=>req.result.createObjectStore(MUSIC_STORE);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
@@ -388,7 +388,7 @@ async function saveSong(){
  if(!currentUser||!cloudReady){toast("Firebase Admin login/setup required");return;}
  if(!f.type.startsWith("audio/")){toast("অডিও ফাইল বেছে নিন / Choose an audio file");return;}
  try{toast("গান আপলোড হচ্ছে...");const oldMusicUrl=data.musicUrl;const ref=storage.ref().child(`wedding/audio/song-${Date.now()}-${f.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`);const up=await ref.put(f);data.musicUrl=await up.ref.getDownloadURL();if(oldMusicUrl)await deleteCloudFile(oldMusicUrl);data.songTitle=document.getElementById("songTitleInput").value.trim()||f.name;await persist();await loadSong();toast("গান লাইভ সেভ হয়েছে");}
- catch(e){console.error(e);toast("গান সেভ হয়নি: "+(e.code||"Storage error"));}
+ catch(e){console.error("SONG UPLOAD ERROR:",e);toast("গান সেভ হয়নি | "+(e.code||"No error code")+" | "+(e.message||String(e)));}
 }
 async function loadSong(){const audio=document.getElementById("weddingAudio");if(data.musicUrl){audio.src=data.musicUrl;audio.style.display="block";document.getElementById("musicTitle").textContent=data.songTitle||"Wedding song";}else{audio.removeAttribute("src");audio.style.display="none";document.getElementById("musicTitle").textContent="এখনও কোনো গান যোগ করা হয়নি / No song added yet";}const ti=document.getElementById("songTitleInput");if(ti)ti.value=data.songTitle||"";}
 async function removeSong(){if(!currentUser){toast("Admin login required");return;}const oldMusicUrl=data.musicUrl;data.songTitle="";data.musicUrl="";await persist();await deleteCloudFile(oldMusicUrl);await loadSong();toast("গান মুছে ফেলা হয়েছে / Song removed");}
