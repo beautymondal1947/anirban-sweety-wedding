@@ -66,6 +66,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}
 #welcomeCover{background:
  radial-gradient(ellipse at 50% 15%,#8b4a35 0%,#3b1c20 38%,#10090d 100%)!important;
  overflow:auto;isolation:isolate}
+.cover-language{display:flex;justify-content:center;gap:8px;margin:0 auto 18px}
 #welcomeCover:before,#welcomeCover:after{content:"✦";position:absolute;color:#f2d28c66;font-size:clamp(34px,7vw,72px);animation:coverFloat 6s ease-in-out infinite;pointer-events:none}
 #welcomeCover:before{left:8%;top:12%}#welcomeCover:after{right:9%;bottom:12%;animation-delay:2s}
 @keyframes coverFloat{50%{transform:translateY(-18px) rotate(25deg);opacity:.45}}
@@ -91,18 +92,22 @@ button,input,textarea{font:inherit}button{cursor:pointer}
 <body>
 <div id="welcomeCover">
  <div class="cover-shell">
+  <div class="cover-language">
+   <button class="pill active" id="coverBnBtn" onclick="setLang('bn')">বাংলা</button>
+   <button class="pill" id="coverEnBtn" onclick="setLang('en')">ENGLISH</button>
+  </div>
   <div class="cover-kicker">✦ WITH LOVE & BLESSINGS ✦</div>
   <div class="cover-portrait" id="coverPortrait">
    <img id="coverPhotoDisplay" alt="Anirban and Sweety wedding portrait">
    <div class="cover-placeholder" id="coverPhotoPlaceholder">
     <div class="cover-heart">♥</div>
-    <div style="font-family:'Playfair Display',serif;font-size:22px">A Beautiful Beginning</div>
+    <div style="font-family:'Playfair Display',serif;font-size:22px" data-bn="একটি সুন্দর সূচনা" data-en="A Beautiful Beginning">একটি সুন্দর সূচনা</div>
     <span>ANIRBAN ♥ SWEETY</span>
    </div>
   </div>
   <div class="cover-title">Anirban <span style="color:#e7c27a">♥</span> Sweety</div>
-  <div class="cover-subtitle">একটি নতুন পথচলার সূচনা<br><span style="font-size:12px;color:#d8c8b4">A beautiful celebration begins here</span></div>
-  <button class="btn gold cover-start" onclick="beginWedding()">▶ Start Celebration / অনুষ্ঠান শুরু করুন</button>
+  <div class="cover-subtitle"><span data-bn="একটি নতুন পথচলার সূচনা" data-en="A beautiful new beginning">একটি নতুন পথচলার সূচনা</span><br><span style="font-size:12px;color:#d8c8b4" data-bn="আনন্দের এই আয়োজন শুরু হোক আপনাদের সঙ্গে" data-en="A beautiful celebration begins here">আনন্দের এই আয়োজন শুরু হোক আপনাদের সঙ্গে</span></div>
+  <button class="btn gold cover-start" onclick="beginWedding()" data-bn="▶ অনুষ্ঠান শুরু করুন" data-en="▶ Start Celebration">▶ অনুষ্ঠান শুরু করুন</button>
   <div class="cover-foot">A DAY TO REMEMBER • A LOVE TO CELEBRATE</div>
  </div>
 </div>
@@ -270,7 +275,7 @@ const defaultData={
  familyMessage:{bn:"দুটি মন আজ বাঁধল ঘর,\nআনন্দে ভরুক জীবনভর।\nআপনাদের আশীর্বাদ, স্নেহ আর ভালোবাসায়\nনতুন পথচলা হোক মধুময়।\nএসেছেন বলে ধন্য আমরা—ভালো থাকুন সবাই।",en:"Two hearts begin a life together,\nMay joy stay with them forever.\nWith your blessings, affection and love,\nMay their journey shine bright from above.\nThank you for being part of our celebration."},
  familyPhotos:[]
 };
-let data=loadData(),lang=data.lang||"bn",currentSlide=0,autoTimer=null,autoOn=true;
+let data=loadData(),lang=(localStorage.getItem("asWeddingLanguage")==="en"?"en":"bn"),currentSlide=0,autoTimer=null,autoOn=true;
 (data.food||[]).forEach(c=>{if(!Array.isArray(c.photos))c.photos=[];});if(!data.musicUrl)data.musicUrl="";
 function clone(x){return JSON.parse(JSON.stringify(x))}
 function loadData(){try{return Object.assign(clone(defaultData),JSON.parse(localStorage.getItem("asWeddingV3")||"{}"))}catch(e){return clone(defaultData)}}
@@ -284,7 +289,18 @@ async function persist(){
 function txt(o){return (o&&o[lang])||""}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function toast(s){let t=document.getElementById("toast");t.textContent=s;t.style.display="block";setTimeout(()=>t.style.display="none",2200)}
-function setLang(l){lang=l;data.lang=l;document.documentElement.lang=l;document.getElementById("bnBtn").classList.toggle("active",l==="bn");document.getElementById("enBtn").classList.toggle("active",l==="en");render();persist()}
+function setLang(l){
+ lang=(l==="en"?"en":"bn");
+ try{localStorage.setItem("asWeddingLanguage",lang)}catch(e){}
+ document.documentElement.lang=lang;
+ document.getElementById("bnBtn").classList.toggle("active",lang==="bn");
+ document.getElementById("enBtn").classList.toggle("active",lang==="en");
+ document.getElementById("coverBnBtn").classList.toggle("active",lang==="bn");
+ document.getElementById("coverEnBtn").classList.toggle("active",lang==="en");
+ render();
+ const scrollBtn=document.getElementById("pageScrollControl");
+ if(scrollBtn)scrollBtn.textContent=(scrollBtn.textContent.startsWith("⏸")?"⏸ ":"▶ ")+(lang==="bn"?"স্ক্রল থামান":"Pause Scroll");
+}
 function applyStatic(){document.querySelectorAll("[data-bn][data-en]").forEach(el=>{el.textContent=el.dataset[lang]});document.getElementById("heroNames").textContent=txt(data.names);document.getElementById("heroTag").textContent=txt(data.heroTag);document.getElementById("receptionHeading").textContent=txt(data.receptionHeading);document.getElementById("receptionSub").textContent=txt(data.receptionSub);document.getElementById("foodHeading").textContent=txt(data.foodHeading);document.getElementById("foodSub").textContent=txt(data.foodSub);document.getElementById("familyHeading").textContent=txt(data.familyHeading);document.getElementById("familyMessage").innerHTML=esc(txt(data.familyMessage)).replace(/\n/g,"<br>")}
 function photoCard(photo,owner,idx,label){
  let has=!!photo;
@@ -439,7 +455,7 @@ if(cloudReady){
   if(user && (!ADMIN_EMAIL || ADMIN_EMAIL.includes("PASTE_") || user.email!==ADMIN_EMAIL)){auth.signOut();adminMode=false;toast("এই অ্যাকাউন্ট Admin নয়");return;}
   if(!cloudUnsubscribe){
    cloudUnsubscribe=db.collection("wedding").doc("site").onSnapshot(snap=>{
-    if(snap.exists && snap.data().payload){data=Object.assign(clone(defaultData),snap.data().payload);lang=data.lang||"bn";render();loadSong();}
+    if(snap.exists && snap.data().payload){data=Object.assign(clone(defaultData),snap.data().payload);render();loadSong();}
     else if(currentUser){seedCloudFromLocal();}
    },err=>{console.error(err);document.getElementById("loginStatus").textContent="Cloud sync error: "+err.code;});
   }
@@ -467,45 +483,78 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
 <button id="pageScrollControl" type="button" aria-label="Pause or resume automatic page scrolling">⏸ Pause Scroll</button>
 <script>
 (function(){
-  let scrolling=false, frame=null, lastTime=0, startTimer=null;
-  const speed=24;
+  let scrollingPage=false, frame=null, lastTime=0, startTimer=null;
+  const speed=45; // Consistent gentle speed in pixels per second
   const button=document.getElementById("pageScrollControl");
 
   function stopScroll(){
-    scrolling=false;
+    scrollingPage=false;
     if(frame!==null) cancelAnimationFrame(frame);
     frame=null;
     if(startTimer!==null) clearTimeout(startTimer);
     startTimer=null;
-    button.textContent="▶ Resume Scroll";
+    button.textContent="▶ "+(lang==="bn"?"আবার চালান":"Resume Scroll");
   }
   function step(time){
-    if(!scrolling)return;
+    if(!scrollingPage)return;
     if(!lastTime)lastTime=time;
-    const delta=Math.min((time-lastTime)/1000,0.05);
+    const delta=Math.min((time-lastTime)/1000,0.25);
     lastTime=time;
     const bottom=document.documentElement.scrollHeight-window.innerHeight;
     if(window.scrollY>=bottom-2){stopScroll();return;}
-    window.scrollBy(0,speed*delta);
+    window.scrollTo(0,window.scrollY + speed*delta);
     frame=requestAnimationFrame(step);
   }
   function startScroll(){
-    if(scrolling)return;
+    if(scrollingPage)return;
     const bottom=document.documentElement.scrollHeight-window.innerHeight;
     if(window.scrollY>=bottom-2){
       window.scrollTo({top:0,behavior:"smooth"});
       startTimer=setTimeout(startScroll,700);
       return;
     }
-    scrolling=true;
+    scrollingPage=true;
     lastTime=0;
-    button.textContent="⏸ Pause Scroll";
+    button.textContent="⏸ "+(lang==="bn"?"স্ক্রল থামান":"Pause Scroll");
     frame=requestAnimationFrame(step);
   }
   button.addEventListener("click",function(){
-    if(scrolling||startTimer!==null) stopScroll();
+    if(scrollingPage||startTimer!==null) stopScroll();
     else startScroll();
   });
+
+  // Pause automatic scrolling whenever a visitor uses a page control.
+  // This keeps menus, language buttons, audio controls, links and forms usable.
+  document.addEventListener("click",function(event){
+    if(event.target.closest("#pageScrollControl")) return;
+    if(event.target.closest("button,a,input,select,textarea,[role='button'],.clickable,[onclick]")){
+      stopScroll();
+    }
+  },true);
+  // Any manual scrolling gesture pauses the automatic movement.
+  window.addEventListener("wheel",stopScroll,{passive:true});
+  window.addEventListener("touchstart",function(event){
+    if(event.target.closest("#pageScrollControl")) return;
+    stopScroll();
+  },{passive:true});
+
+  document.addEventListener("focusin",function(event){
+    if(event.target.matches("input,select,textarea,audio,video,button")){
+      stopScroll();
+    }
+  },true);
+  document.addEventListener("keydown",function(event){
+    if(event.key==="Tab" || event.key==="Enter" || event.key===" "){
+      if(document.activeElement && document.activeElement!==button) stopScroll();
+    }
+  },true);
+
+  document.getElementById("bnBtn").classList.toggle("active",lang==="bn");
+  document.getElementById("enBtn").classList.toggle("active",lang==="en");
+  document.getElementById("coverBnBtn").classList.toggle("active",lang==="bn");
+  document.getElementById("coverEnBtn").classList.toggle("active",lang==="en");
+  document.documentElement.lang=lang;
+  button.textContent="▶ "+(lang==="bn"?"আবার চালান":"Resume Scroll");
 
   const originalBegin=window.beginWedding;
   if(typeof originalBegin==="function"){
