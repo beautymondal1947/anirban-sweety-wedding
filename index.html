@@ -228,7 +228,6 @@ button,input,textarea{font:inherit}button{cursor:pointer}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 <script>
 // Firebase Web App configuration supplied by the site owner.
 const FIREBASE_CONFIG = {
@@ -241,11 +240,28 @@ const FIREBASE_CONFIG = {
   measurementId: "G-6YNQBV0NYK"
 };
 const ADMIN_EMAIL = "beauty.mondal1947@gmail.com";
-let cloudReady=false,auth=null,db=null,storage=null,currentUser=null,cloudUnsubscribe=null,adminMode=false,seedStarted=false;
+let cloudReady=false,auth=null,db=null,currentUser=null,cloudUnsubscribe=null,adminMode=false,seedStarted=false;
 try {
   cloudReady = !!(FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.includes("PASTE_") && FIREBASE_CONFIG.projectId && !FIREBASE_CONFIG.projectId.includes("PASTE_"));
-  if(cloudReady){firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();db=firebase.firestore();storage=firebase.storage();}
+  if(cloudReady){firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();db=firebase.firestore();}
 } catch(e){console.error("Firebase initialization:",e);cloudReady=false;}
+
+// Cloudinary unsigned uploads: images use image/upload; audio uses video/upload.
+const CLOUDINARY_CLOUD_NAME = "f4p3x7py";
+const CLOUDINARY_UPLOAD_PRESET = "wedding_upload";
+async function uploadToCloudinary(file, resourceType="image"){
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+  formData.append("folder", "anirban-sweety-wedding");
+  const endpoint = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${resourceType}/upload`;
+  const response = await fetch(endpoint, {method:"POST", body:formData});
+  let result={};
+  try { result=await response.json(); } catch(_) {}
+  if(!response.ok) throw new Error(result?.error?.message || `Cloudinary upload failed (${response.status})`);
+  if(!result.secure_url) throw new Error("Cloudinary did not return a secure URL");
+  return result.secure_url;
+}
 const WA_NUMBER="918240214646";
 const defaultData={
  lang:"bn",songTitle:"",musicUrl:"",coverPhoto:"",names:{bn:"অনির্বাণ ♥ সুইটি",en:"Anirban ♥ Sweety"},
@@ -321,7 +337,11 @@ function toggleAuto(){autoOn=!autoOn;if(autoTimer)clearInterval(autoTimer);autoT
 function startAuto(){if(autoTimer)clearInterval(autoTimer);if(autoOn)autoTimer=setInterval(nextSlide,8000)}
 function goToSlides(){document.getElementById("moments").scrollIntoView({behavior:"smooth"})}
 function compressPhoto(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=reject;reader.onload=()=>{const img=new Image();img.onerror=reject;img.onload=()=>{const max=1600,scale=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext("2d").drawImage(img,0,0,c.width,c.height);resolve(c.toDataURL("image/jpeg",.78))};img.src=reader.result};reader.readAsDataURL(file)})}
-async function deleteCloudFile(url){if(!url||!cloudReady||!currentUser)return;try{await storage.refFromURL(url).delete();}catch(e){console.warn("Old media cleanup skipped",e.code||e);}}
+async function deleteCloudFile(url){
+ // Cloudinary deletion requires a server-side secret; never expose it in browser HTML.
+ // Removing a photo/song from the page only removes its URL from Firestore.
+ return;
+}
 async function seedCloudFromLocal(){
  if(seedStarted||!currentUser)return;seedStarted=true;
  try{
@@ -331,13 +351,15 @@ async function seedCloudFromLocal(){
   data.food.forEach((x,i)=>groups.push({arr:x.photos||[],tag:"food-"+i}));
   groups.push({arr:data.familyPhotos||[],tag:"family"});
   for(const group of groups){for(let i=0;i<group.arr.length;i++){
-   const src=group.arr[i];if(typeof src==="string"&&src.startsWith("data:image/")){
-    const blob=await (await fetch(src)).blob();const ref=storage.ref().child(`wedding/photos/migrated-${group.tag}-${i}-${Date.now()}.jpg`);const up=await ref.put(blob,{contentType:blob.type||"image/jpeg"});group.arr[i]=await up.ref.getDownloadURL();
+   const src=group.arr[i];
+   if(typeof src==="string"&&src.startsWith("data:image/")){
+    const blob=await (await fetch(src)).blob();
+    group.arr[i]=await uploadToCloudinary(blob,"image");
    }
   }}
   await db.collection("wedding").doc("site").set({payload:data,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-  toast("প্রাথমিক ডেটা Cloud-এ সেভ হয়েছে");
- }catch(e){seedStarted=false;console.error(e);toast("প্রাথমিক Cloud setup ব্যর্থ: "+(e.code||"check rules/storage"));}
+  toast("পুরনো ছবিগুলি Cloudinary-তে স্থানান্তর করে Cloud-এ সেভ হয়েছে");
+ }catch(e){seedStarted=false;console.error("CLOUDINARY MIGRATION ERROR:",e);toast("পুরনো ছবি স্থানান্তর হয়নি | "+(e.message||String(e)));}
 }
 async function uploadCoverPhoto(ev){
  const f=ev.target.files&&ev.target.files[0];if(!f)return;
@@ -345,15 +367,10 @@ async function uploadCoverPhoto(ev){
  if(!f.type.startsWith("image/")){toast("একটি ছবি বেছে নিন / Choose an image");return;}
  try{
   toast("Opening photo আপলোড হচ্ছে...");
-  const oldUrl=data.coverPhoto||"";
-  const safeName=(f.name||"cover.jpg").replace(/[^a-zA-Z0-9._-]/g,"_");
-  const ref=storage.ref().child(`wedding/photos/opening-cover-${Date.now()}-${safeName}`);
-  const uploaded=await ref.put(f,{contentType:f.type});
-  data.coverPhoto=await uploaded.ref.getDownloadURL();
+  data.coverPhoto=await uploadToCloudinary(f,"image");
   await persist();renderCoverPhoto();buildAdmin();
-  if(oldUrl&&oldUrl!==data.coverPhoto)await deleteCloudFile(oldUrl);
   toast("Opening photo সেভ হয়েছে");
- }catch(e){console.error("COVER UPLOAD ERROR:",e);toast("Cover upload failed | "+(e.code||"No error code")+" | "+(e.message||String(e)));}
+ }catch(e){console.error("COVER UPLOAD ERROR:",e);toast("Cover upload failed | "+(e.message||String(e)));}
 }
 async function removeCoverPhoto(){
  if(!currentUser||!adminMode){toast("Admin login required");return;}
@@ -373,13 +390,10 @@ async function uploadPhoto(ev,owner,idx){
  try{
   toast("ছবি আপলোড হচ্ছে / Uploading photo...");
   const [type,n]=owner.split(":");
-  const safeName=(f.name||"photo.jpg").replace(/[^a-zA-Z0-9._-]/g,"_");
-  const ref=storage.ref().child(`wedding/photos/${type}-${n}-${idx}-${Date.now()}-${safeName}`);
-  const uploaded=await ref.put(f,{contentType:f.type});
-  const url=await uploaded.ref.getDownloadURL();
+  const url=await uploadToCloudinary(f,"image");
   const arr=type==="slide"?data.slides[+n].photos:type==="stall"?data.stalls[+n].photos:type==="food"?(data.food[+n].photos||(data.food[+n].photos=[])):data.familyPhotos;
-  const oldUrl=arr[idx];arr[idx]=url;await persist();if(oldUrl&&oldUrl!==url)await deleteCloudFile(oldUrl);render();
- }catch(e){console.error("PHOTO UPLOAD ERROR:",e);toast("ছবি আপলোড হয়নি | "+(e.code||"No error code")+" | "+(e.message||String(e)));}
+  arr[idx]=url;await persist();render();
+ }catch(e){console.error("PHOTO UPLOAD ERROR:",e);toast("ছবি আপলোড হয়নি | "+(e.message||String(e)));}
 }
 const MUSIC_DB="AnirbanSweetyMedia",MUSIC_STORE="media";let musicUrl=null;
 function openMediaDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(MUSIC_DB,1);req.onupgradeneeded=()=>req.result.createObjectStore(MUSIC_STORE);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
@@ -387,8 +401,12 @@ async function saveSong(){
  const f=document.getElementById("songFileInput").files[0];if(!f){toast("আগে একটি গান বেছে নিন / Choose a song first");return;}
  if(!currentUser||!cloudReady){toast("Firebase Admin login/setup required");return;}
  if(!f.type.startsWith("audio/")){toast("অডিও ফাইল বেছে নিন / Choose an audio file");return;}
- try{toast("গান আপলোড হচ্ছে...");const oldMusicUrl=data.musicUrl;const ref=storage.ref().child(`wedding/audio/song-${Date.now()}-${f.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`);const up=await ref.put(f);data.musicUrl=await up.ref.getDownloadURL();if(oldMusicUrl)await deleteCloudFile(oldMusicUrl);data.songTitle=document.getElementById("songTitleInput").value.trim()||f.name;await persist();await loadSong();toast("গান লাইভ সেভ হয়েছে");}
- catch(e){console.error("SONG UPLOAD ERROR:",e);toast("গান সেভ হয়নি | "+(e.code||"No error code")+" | "+(e.message||String(e)));}
+ try{
+  toast("গান আপলোড হচ্ছে...");
+  data.musicUrl=await uploadToCloudinary(f,"video");
+  data.songTitle=document.getElementById("songTitleInput").value.trim()||f.name;
+  await persist();await loadSong();toast("গান লাইভ সেভ হয়েছে");
+ }catch(e){console.error("SONG UPLOAD ERROR:",e);toast("গান সেভ হয়নি | "+(e.message||String(e)));}
 }
 async function loadSong(){const audio=document.getElementById("weddingAudio");if(data.musicUrl){audio.src=data.musicUrl;audio.style.display="block";document.getElementById("musicTitle").textContent=data.songTitle||"Wedding song";}else{audio.removeAttribute("src");audio.style.display="none";document.getElementById("musicTitle").textContent="এখনও কোনো গান যোগ করা হয়নি / No song added yet";}const ti=document.getElementById("songTitleInput");if(ti)ti.value=data.songTitle||"";}
 async function removeSong(){if(!currentUser){toast("Admin login required");return;}const oldMusicUrl=data.musicUrl;data.songTitle="";data.musicUrl="";await persist();await deleteCloudFile(oldMusicUrl);await loadSong();toast("গান মুছে ফেলা হয়েছে / Song removed");}
