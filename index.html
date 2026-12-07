@@ -8,7 +8,7 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
 :root{--gold:#e7c27a;--cream:#fff8e9;--ink:#170f0c;--wine:#5a1728;--muted:#d8c8b4}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 50% -10%,#5b2a24 0,#1d1210 38%,#100c0b 100%);color:var(--cream);font-family:"Noto Sans Bengali","DM Sans",sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:auto; -webkit-overflow-scrolling:touch}body{margin:0;background:radial-gradient(circle at 50% -10%,#5b2a24 0,#1d1210 38%,#100c0b 100%);color:var(--cream);font-family:"Noto Sans Bengali","DM Sans",sans-serif}
 button,input,textarea{font:inherit}button{cursor:pointer}
 .topbar{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px;background:#140d0ddd;backdrop-filter:blur(12px);border-bottom:1px solid #e7c27a44}
 .brand{font-family:"Playfair Display",serif;color:var(--gold);font-size:16px;letter-spacing:.4px}.top-actions{display:flex;gap:7px;align-items:center}
@@ -27,9 +27,9 @@ button,input,textarea{font:inherit}button{cursor:pointer}
 .slide-nav{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 auto 18px}
 .dot{width:10px;height:10px;border-radius:50%;border:1px solid var(--gold);background:transparent;padding:0}.dot.active{background:var(--gold);transform:scale(1.25)}
 .slide{display:none;animation:fade .45s ease}.slide.active{display:block}@keyframes fade{from{opacity:.3;transform:translateY(8px)}to{opacity:1;transform:none}}
-.photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;content-visibility:auto;contain-intrinsic-size:1px 420px}
 .photo-card{position:relative;min-height:120px;border:1px solid #d9b66b66;border-radius:14px;overflow:hidden;background:linear-gradient(145deg,#39231d,#1b1210);display:grid;place-items:center}
-.photo-card img{width:100%;height:100%;min-height:120px;max-height:250px;object-fit:cover;display:block}
+.photo-card img{width:100%;height:100%;min-height:120px;max-height:250px;object-fit:cover;display:block;cursor:zoom-in;transition:transform .25s ease}.photo-card img:active{transform:scale(1.025)}
 .photo-card.empty{display:grid;min-height:120px}
 .photo-placeholder{text-align:center;color:#d9c5a8;padding:15px;font-size:12px;width:100%;height:100%;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}.photo-placeholder span{font-size:10px;color:var(--gold);margin-top:5px}.photo-placeholder input{display:none}.photo-placeholder b{display:block;color:var(--gold);font-size:25px;margin-bottom:5px}
 .photo-card .photo-caption{position:absolute;bottom:0;left:0;right:0;padding:6px 8px;background:#100b0bd9;font-size:11px}
@@ -58,9 +58,9 @@ button,input,textarea{font:inherit}button{cursor:pointer}
 .feedback-box{max-width:620px;margin:0 auto;background:#241714;border:1px solid #d8b66b66;border-radius:18px;padding:18px}
 .feedback-box textarea,.feedback-box input{width:100%;background:#120d0b;border:1px solid #8b6a43;color:white;padding:11px;border-radius:10px;margin:6px 0 10px}
 .feedback-actions{display:flex;gap:9px;flex-wrap:wrap}
-.music-box{max-width:680px;margin:0 auto 20px;padding:16px;border:1px solid #d8b66b77;border-radius:16px;background:#241714;text-align:center}.music-box audio{width:100%;margin-top:10px}.music-box .small{margin-top:8px}
+.music-box{max-width:680px;margin:0 auto 12px;padding:12px;border:1px solid #d8b66b77;border-radius:16px;background:#241714;text-align:center}.music-box audio{width:100%;margin-top:10px}.music-box .small{margin-top:8px}
 .photo-placeholder,.upload-label{position:relative}.photo-placeholder input,.upload-label input{display:block!important;position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.upload-label{position:relative;padding:8px 10px;border:1px solid #d8b66b88;border-radius:20px;width:max-content;max-width:100%}
-.photo-card:empty{display:none}@keyframes cinematicRise{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}.photo-card,.food-card,.stall-card{animation:cinematicRise .75s ease both}.photo-grid .photo-card:nth-child(2),.food-list>*:nth-child(2),.stall-list>*:nth-child(2){animation-delay:.12s}.photo-grid .photo-card:nth-child(3),.food-list>*:nth-child(3),.stall-list>*:nth-child(3){animation-delay:.24s}.photo-grid .photo-card:nth-child(4){animation-delay:.36s}.photo-grid .photo-card:nth-child(5){animation-delay:.48s}.photo-grid .photo-card:nth-child(6){animation-delay:.60s}.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s ease}.reveal.visible{opacity:1;transform:none}.cloud-status{font-size:11px;color:var(--gold);text-align:center;margin:8px}.photo-card .upload-label{z-index:3}.admin .small{overflow-wrap:anywhere}
+.photo-card:empty{display:none}@keyframes cinematicRise{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}.photo-card,.food-card,.stall-card{animation:cinematicRise .75s ease both}.photo-grid .photo-card:nth-child(2),.food-list>*:nth-child(2),.stall-list>*:nth-child(2){animation-delay:.12s}.photo-grid .photo-card:nth-child(3),.food-list>*:nth-child(3),.stall-list>*:nth-child(3){animation-delay:.24s}.photo-grid .photo-card:nth-child(4){animation-delay:.36s}.photo-grid .photo-card:nth-child(5){animation-delay:.48s}.photo-grid .photo-card:nth-child(6){animation-delay:.60s}.reveal{opacity:0;transform:translateY(10px);transition:opacity .28s ease,transform .28s ease}.reveal.visible{opacity:1;transform:none}.cloud-status{font-size:11px;color:var(--gold);text-align:center;margin:8px}.photo-card .upload-label{z-index:3}.admin .small{overflow-wrap:anywhere}
 
 /* Cinematic wedding opening */
 #welcomeCover{background:
@@ -87,6 +87,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}
 @media(max-width:620px){.cover-shell{border-radius:22px}.cover-portrait{height:190px}.cover-title{font-size:38px}}
 
 @media(max-width:620px){.photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card-grid,.stall-list,.food-list,.field-grid{grid-template-columns:1fr}.photo-card{min-height:110px}.photo-card img{min-height:110px}.topbar{padding:9px}.brand{font-size:13px}.pill,.btn{padding:7px 10px;font-size:11px}}
+@media(max-width:600px){.photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.photo-card,.photo-card img,.photo-card.empty{min-height:135px}.photo-card img{max-height:190px}.section{padding:24px 12px}.hero{min-height:62vh;padding:32px 14px 24px}.music-box audio{min-height:42px}}
 </style>
 </head>
 <body>
@@ -121,6 +122,16 @@ button,input,textarea{font:inherit}button{cursor:pointer}
   </div>
 </header>
 
+<section class="section" style="padding-top:12px;padding-bottom:0">
+ <div class="music-box">
+   <div class="cloud-status" id="cloudStatus">Live sync setup pending</div>
+  <div style="color:var(--gold);font-weight:700" data-bn="🎵 আমাদের পছন্দের গান" data-en="🎵 Our Favourite Song">🎵 আমাদের পছন্দের গান</div>
+  <div id="musicTitle" class="small">এখনও কোনো গান যোগ করা হয়নি / No song added yet</div>
+  <button class="btn gold" id="musicPlayBtn" type="button" onclick="toggleWeddingMusic()" style="margin:10px auto 4px;min-width:190px">▶ গান চালান / Play Music</button>
+  <audio id="weddingAudio" controls preload="metadata" style="display:none"></audio>
+ </div>
+</section>
+
 <section class="hero">
  <div class="hero-inner">
   <div class="eyebrow" data-bn="একটি নতুন পথচলার সূচনা" data-en="A NEW BEGINNING">একটি নতুন পথচলার সূচনা</div>
@@ -135,14 +146,6 @@ button,input,textarea{font:inherit}button{cursor:pointer}
  </div>
 </section>
 
-<section class="section" style="padding-top:12px;padding-bottom:0">
- <div class="music-box">
-   <div class="cloud-status" id="cloudStatus">Live sync setup pending</div>
-  <div style="color:var(--gold);font-weight:700" data-bn="🎵 আমাদের পছন্দের গান" data-en="🎵 Our Favourite Song">🎵 আমাদের পছন্দের গান</div>
-  <div id="musicTitle" class="small">এখনও কোনো গান যোগ করা হয়নি / No song added yet</div>
-  <audio id="weddingAudio" controls preload="metadata" style="display:none"></audio>
- </div>
-</section>
 
 <main>
 <section class="section" id="moments">
@@ -408,7 +411,9 @@ async function saveSong(){
   await persist();await loadSong();toast("গান লাইভ সেভ হয়েছে");
  }catch(e){console.error("SONG UPLOAD ERROR:",e);toast("গান সেভ হয়নি | "+(e.message||String(e)));}
 }
-async function loadSong(){const audio=document.getElementById("weddingAudio");if(data.musicUrl){audio.src=data.musicUrl;audio.style.display="block";document.getElementById("musicTitle").textContent=data.songTitle||"Wedding song";}else{audio.removeAttribute("src");audio.style.display="none";document.getElementById("musicTitle").textContent="এখনও কোনো গান যোগ করা হয়নি / No song added yet";}const ti=document.getElementById("songTitleInput");if(ti)ti.value=data.songTitle||"";}
+async function loadSong(){const audio=document.getElementById("weddingAudio"),playBtn=document.getElementById("musicPlayBtn");if(data.musicUrl){if(audio.src!==data.musicUrl)audio.src=data.musicUrl;audio.style.display="block";playBtn.style.display="inline-block";document.getElementById("musicTitle").textContent=data.songTitle||"Wedding song";}else{audio.pause();audio.removeAttribute("src");audio.style.display="none";playBtn.style.display="none";document.getElementById("musicTitle").textContent="এখনও কোনো গান যোগ করা হয়নি / No song added yet";}const ti=document.getElementById("songTitleInput");if(ti)ti.value=data.songTitle||"";}
+async function toggleWeddingMusic(){const audio=document.getElementById("weddingAudio"),btn=document.getElementById("musicPlayBtn");if(!data.musicUrl){toast("এখনও কোনো গান যোগ করা হয়নি");return;}if(audio.paused){try{await audio.play();btn.textContent="⏸ গান থামান / Pause Music";}catch(e){toast("গান চালাতে আবার Play চাপুন");}}else{audio.pause();btn.textContent="▶ গান চালান / Play Music";}}
+document.addEventListener("DOMContentLoaded",()=>{const a=document.getElementById("weddingAudio"),b=document.getElementById("musicPlayBtn");if(a&&b){a.addEventListener("play",()=>b.textContent="⏸ গান থামান / Pause Music");a.addEventListener("pause",()=>b.textContent="▶ গান চালান / Play Music");}});
 async function removeSong(){if(!currentUser){toast("Admin login required");return;}const oldMusicUrl=data.musicUrl;data.songTitle="";data.musicUrl="";await persist();await deleteCloudFile(oldMusicUrl);await loadSong();toast("গান মুছে ফেলা হয়েছে / Song removed");}
 async function removePhoto(owner,idx){if(!currentUser||!adminMode){toast("Admin login required");return;}let [type,n]=owner.split(":");let arr=type==="slide"?data.slides[+n].photos:type==="stall"?data.stalls[+n].photos:type==="food"?(data.food[+n].photos||(data.food[+n].photos=[])):data.familyPhotos;arr[idx]="";await persist();render()}
 function openAdmin(){if(!cloudReady){document.getElementById("loginStatus").textContent="প্রথমে Firebase project ও Web App config বসাতে হবে।";document.getElementById("loginBox").style.display="flex";return;}if(!ADMIN_EMAIL || ADMIN_EMAIL.includes("PASTE_")){document.getElementById("loginStatus").textContent="HTML-এর ADMIN_EMAIL-এ আপনার Admin email বসান।";document.getElementById("loginBox").style.display="flex";return;}if(!currentUser){document.getElementById("loginBox").style.display="flex";return;}adminMode=true;document.getElementById("admin").classList.add("open");buildAdmin();render();}
@@ -417,7 +422,15 @@ function closeLogin(){document.getElementById("loginBox").style.display="none";}
 async function loginAdmin(){const email=document.getElementById("adminEmail").value.trim(),pass=document.getElementById("adminPassword").value;const status=document.getElementById("loginStatus");if(!email||!pass){status.textContent="Email ও password দিন।";return;}try{await auth.signInWithEmailAndPassword(email,pass);closeLogin();adminMode=true;document.getElementById("admin").classList.add("open");buildAdmin();render();}catch(e){status.textContent="Login failed: "+(e.code||e.message);}}
 async function logoutAdmin(){try{await auth.signOut();}catch(e){}adminMode=false;document.getElementById("admin").classList.remove("open");render();}
 function beginWedding(){const cover=document.getElementById("welcomeCover");if(cover)cover.style.display="none";startExperience();}
-function startExperience(){const a=document.getElementById("weddingAudio");if(a.src){a.play().catch(()=>toast("গান চালাতে আবার Play চাপুন"));}else{toast("এখনও গান যোগ করা হয়নি");}if(!autoOn){autoOn=true;startAuto();render();}document.getElementById("moments").scrollIntoView({behavior:"smooth"});}
+// Keep the phone screen awake while the wedding experience is open (where supported).
+let weddingWakeLock=null;
+async function requestWeddingWakeLock(){
+ try{if("wakeLock" in navigator && document.visibilityState==="visible"){weddingWakeLock=await navigator.wakeLock.request("screen");weddingWakeLock.addEventListener("release",()=>{weddingWakeLock=null;});}}
+ catch(e){console.info("Screen Wake Lock unavailable:",e.message);}
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible" && !document.getElementById("welcomeCover")?.offsetParent)requestWeddingWakeLock();});
+
+function startExperience(){requestWeddingWakeLock();const a=document.getElementById("weddingAudio");if(data.musicUrl){if(!a.src)a.src=data.musicUrl;a.play().catch(()=>toast("ব্রাউজারের অনুমতি না থাকলে উপরের Play Music চাপুন"));}else{toast("এখনও গান যোগ করা হয়নি");}if(!autoOn){autoOn=true;startAuto();render();}document.getElementById("moments").scrollIntoView({behavior:"smooth"});}
 function field(label,key,val,area=false){return `<div class="field"><label>${label}</label>${area?`<textarea data-key="${key}">${esc(val)}</textarea>`:`<input data-key="${key}" value="${esc(val)}">`}</div>`}
 function buildAdmin(){
  renderCoverAdminPreview();
@@ -502,7 +515,7 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
 <script>
 (function(){
   let scrollingPage=false, frame=null, lastTime=0, startTimer=null;
-  const speed=45; // Consistent gentle speed in pixels per second
+  const speed=95; // Faster, comfortable page movement in pixels per second
   const button=document.getElementById("pageScrollControl");
 
   function stopScroll(){
@@ -583,6 +596,31 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
     };
   }
 })();
+</script>
+
+
+<div id="photoViewer" class="photo-viewer" aria-hidden="true">
+ <button class="viewer-close" type="button" aria-label="Close photo" onclick="closePhotoViewer()">✕</button>
+ <button class="viewer-prev" type="button" aria-label="Previous photo" onclick="stepPhotoViewer(-1)">‹</button>
+ <img id="viewerImage" alt="Wedding memory">
+ <button class="viewer-next" type="button" aria-label="Next photo" onclick="stepPhotoViewer(1)">›</button>
+ <div id="viewerCount" class="viewer-count"></div>
+</div>
+<style>
+.photo-viewer{display:none;position:fixed;inset:0;z-index:10050;background:#080505f2;align-items:center;justify-content:center;padding:48px 42px 58px;touch-action:pan-y}
+.photo-viewer.open{display:flex}.photo-viewer img{max-width:100%;max-height:82vh;object-fit:contain;border-radius:10px;box-shadow:0 12px 55px #000b}
+.photo-viewer button{position:absolute;border:1px solid #e7c27a88;background:#241714;color:#fff4dc;border-radius:50%;width:42px;height:42px;font-size:25px;z-index:2}
+.viewer-close{top:14px;right:14px}.viewer-prev{left:8px;top:50%;transform:translateY(-50%)}.viewer-next{right:8px;top:50%;transform:translateY(-50%)}.viewer-count{position:absolute;bottom:16px;color:#f5dfb6;font-size:13px}
+</style>
+<script>
+let viewerPhotos=[],viewerIndex=0,viewerTouchX=0;
+function openPhotoViewer(img){const grid=img.closest(".photo-grid");viewerPhotos=Array.from(grid.querySelectorAll("img")).map(x=>x.src);viewerIndex=Math.max(0,viewerPhotos.indexOf(img.src));showViewerPhoto();const v=document.getElementById("photoViewer");v.classList.add("open");v.setAttribute("aria-hidden","false");}
+function showViewerPhoto(){if(!viewerPhotos.length)return;document.getElementById("viewerImage").src=viewerPhotos[viewerIndex];document.getElementById("viewerCount").textContent=(viewerIndex+1)+" / "+viewerPhotos.length;}
+function stepPhotoViewer(d){if(!viewerPhotos.length)return;viewerIndex=(viewerIndex+d+viewerPhotos.length)%viewerPhotos.length;showViewerPhoto();}
+function closePhotoViewer(){const v=document.getElementById("photoViewer");v.classList.remove("open");v.setAttribute("aria-hidden","true");}
+document.addEventListener("click",e=>{if(e.target.matches(".photo-card img"))openPhotoViewer(e.target);if(e.target.id==="photoViewer")closePhotoViewer();});
+document.addEventListener("keydown",e=>{if(!document.getElementById("photoViewer").classList.contains("open"))return;if(e.key==="Escape")closePhotoViewer();if(e.key==="ArrowRight")stepPhotoViewer(1);if(e.key==="ArrowLeft")stepPhotoViewer(-1);});
+const photoViewer=document.getElementById("photoViewer");photoViewer.addEventListener("touchstart",e=>{viewerTouchX=e.changedTouches[0].screenX;},{passive:true});photoViewer.addEventListener("touchend",e=>{const dx=e.changedTouches[0].screenX-viewerTouchX;if(Math.abs(dx)>45)stepPhotoViewer(dx<0?1:-1);},{passive:true});
 </script>
 
 </body></html>
