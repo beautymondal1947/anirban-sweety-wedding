@@ -129,6 +129,72 @@ body.dj-active .section-head h2{text-shadow:0 0 16px #e7c27a55}
 @keyframes momentCaptionIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
 @keyframes momentPhotoIn{from{opacity:0}to{opacity:1}}
 
+/* Mobile browser compatibility: keep the active Special Moment photo inside
+   the fixed full-screen section instead of nesting a second position:fixed
+   element (which can render inconsistently in Android Chrome/WebView). */
+@media (max-width: 620px) {
+  #moments.moments-sequence-active {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100vh !important;
+    height: 100svh !important;
+    height: 100dvh !important;
+    min-height: 100vh !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    touch-action: pan-y !important;
+  }
+  #moments.moments-sequence-active #slides,
+  #moments.moments-sequence-active #slides .slide.active,
+  #moments.moments-sequence-active #slides .slide.active .photo-grid {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  #moments.moments-sequence-active .slide.active .photo-card.moment-playing {
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: 30 !important;
+    display: flex !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    overflow: hidden !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: #080609 !important;
+    transform: none !important;
+  }
+  #moments.moments-sequence-active .slide.active .photo-card.moment-playing img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+    object-position: center center !important;
+    background: #080609 !important;
+  }
+}
+
+
 /* Stall and food-category galleries: one photo at a time, with a calm fade. */
 .stall-sequence-active .photo-grid,.food-sequence-active .photo-grid{display:block;min-height:clamp(230px,48vh,430px)}
 .stall-sequence-active .photo-card:not(.stall-playing),.food-sequence-active .photo-card:not(.stall-playing){display:none!important}
