@@ -256,6 +256,84 @@ body .music-box{display:none!important}
 @media(max-width:620px){.section{padding:30px 14px!important}.section-head h2{font-size:clamp(32px,9vw,44px)!important}.cover-shell{padding:20px 16px!important}.cover-portrait{height:clamp(185px,38svh,285px)!important}.cover-title{font-size:clamp(48px,14vw,64px)!important}.hero-names{font-size:clamp(32px,9vw,46px)!important}}
 @media(prefers-reduced-motion:reduce){.cover-portrait img.cover-photo-ready{animation:none!important;opacity:1;transform:none}}
 </style>
+<style>
+
+/* Enhanced photo storytelling: 3 alternating entrance effects */
+@keyframes weddingZoomIn{0%{opacity:0;transform:scale(.58)}65%{opacity:1;transform:scale(1.045)}100%{opacity:1;transform:scale(1)}}
+@keyframes weddingZoomOut{0%{opacity:0;transform:scale(1.42)}100%{opacity:1;transform:scale(1)}}
+@keyframes weddingSquareReveal{0%{opacity:.25;clip-path:inset(0 100% 100% 0)}45%{opacity:1;clip-path:inset(0 0 55% 0)}100%{opacity:1;clip-path:inset(0 0 0 0)}}
+@keyframes weddingFadeOut{to{opacity:0;transform:scale(.97);filter:blur(3px)}}
+#moments .photo-card.moment-playing.effect-zoom-in{animation:weddingZoomIn 1.05s cubic-bezier(.18,.72,.2,1) both!important}
+#moments .photo-card.moment-playing.effect-zoom-out{animation:weddingZoomOut 1.05s cubic-bezier(.18,.72,.2,1) both!important}
+#moments .photo-card.moment-playing.effect-square-reveal{animation:weddingSquareReveal 1.15s ease-out both!important}
+#moments .photo-card.moment-playing img{object-fit:contain!important}
+
+/* Stall and food corner: title reveal first, then one full-screen photo at a time */
+.stall-card.stall-sequence-active,.food-card.food-sequence-active{
+ position:fixed!important;inset:0!important;z-index:9997!important;width:100vw!important;height:100vh!important;height:100dvh!important;
+ max-width:none!important;max-height:100dvh!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+ overflow:hidden!important;background:radial-gradient(ellipse at center,#421b29 0%,#10090d 78%)!important;
+ display:block!important;box-shadow:none!important
+}
+.stall-sequence-active>h3,.food-sequence-active>h3{
+ display:none!important
+}
+.stall-title-phase>h3{
+ position:absolute!important;inset:0!important;z-index:40!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ text-align:center!important;padding:30px!important;margin:0!important;width:100%!important;height:100%!important;
+ color:#ffe3a4!important;font-size:clamp(34px,8vw,68px)!important;line-height:1.4!important;
+ background:radial-gradient(ellipse at center,#552033 0%,#160b12 82%)!important;
+ text-shadow:0 3px 0 #6e3c12,0 0 24px #e9bb67aa!important;animation:momentCaptionIn .85s ease both!important
+}
+.stall-sequence-active .photo-grid,.food-sequence-active .photo-grid{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;display:block!important
+}
+.stall-sequence-active .photo-card:not(.stall-playing),.food-sequence-active .photo-card:not(.stall-playing){display:none!important}
+.stall-sequence-active .photo-card.stall-playing,.food-sequence-active .photo-card.stall-playing{
+ position:absolute!important;inset:0!important;z-index:30!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;height:100%!important;min-height:0!important;max-width:none!important;margin:0!important;padding:0!important;
+ border:0!important;border-radius:0!important;overflow:hidden!important;background:#080609!important;box-shadow:none!important
+}
+.stall-sequence-active .photo-card.stall-playing img,.food-sequence-active .photo-card.stall-playing img{
+ display:block!important;width:100%!important;height:100%!important;min-height:0!important;max-width:100%!important;max-height:100%!important;
+ object-fit:contain!important;object-position:center!important;background:#080609!important
+}
+.stall-playing.effect-zoom-in{animation:weddingZoomIn 1.05s cubic-bezier(.18,.72,.2,1) both!important}
+.stall-playing.effect-zoom-out{animation:weddingZoomOut 1.05s cubic-bezier(.18,.72,.2,1) both!important}
+.stall-playing.effect-square-reveal{animation:weddingSquareReveal 1.15s ease-out both!important}
+.stall-playing.stall-fade-out{animation:weddingFadeOut .52s ease both!important}
+.stall-playing .photo-caption{z-index:4;bottom:18px!important;left:50%!important;right:auto!important;transform:translateX(-50%);max-width:90%;white-space:normal;text-align:center;font-size:14px!important;padding:10px 16px!important;border:1px solid #e7c27a99;border-radius:24px}
+
+/* One elegant printable/readable page containing every food category and dish */
+.food-menu-sheet{
+ margin:30px auto 4px;padding:clamp(18px,4vw,34px);max-width:900px;
+ border:1px solid #d9ad6577;border-radius:22px;
+ background:linear-gradient(145deg,#fff8e9 0%,#f4e5c9 100%);
+ color:#3b1b20;box-shadow:0 16px 38px #0006
+}
+.menu-sheet-head{text-align:center;border-bottom:1px solid #b88a4388;padding-bottom:16px;margin-bottom:18px}
+.menu-sheet-head h2{font-family:"Noto Sans Bengali","Playfair Display",serif;color:#641b2b;font-size:clamp(25px,5vw,36px);margin:8px 0}
+.menu-sheet-head p{color:#78533c;margin:0;font-size:13px}
+.menu-ornament{color:#a77a38;letter-spacing:4px}
+.menu-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px}
+.menu-group{padding:12px 14px;border:1px solid #b88a434d;border-radius:12px;background:#fffdf7}
+.menu-group h4{display:flex;align-items:center;gap:9px;margin:0 0 7px;color:#641b2b;font-size:16px}
+.menu-group h4 span{font-family:"Playfair Display",serif;color:#a77a38;font-size:13px}
+.menu-group ul{margin:0;padding-left:23px;color:#4b332b;line-height:1.8;font-size:13px}
+.menu-sheet-foot{text-align:center;color:#8d6231;margin-top:20px;font-size:13px}
+@media(max-width:620px){
+ .stall-card.stall-sequence-active,.food-card.food-sequence-active{height:100vh!important;height:100svh!important;height:100dvh!important;min-height:100vh!important}
+ .stall-sequence-active .photo-card.stall-playing,.food-sequence-active .photo-card.stall-playing{height:100%!important}
+ .stall-sequence-active .photo-card.stall-playing img,.food-sequence-active .photo-card.stall-playing img{height:100%!important;object-fit:contain!important}
+ .menu-groups{grid-template-columns:1fr;gap:9px}
+ .food-menu-sheet{margin-top:22px;padding:16px}
+ .menu-group{padding:10px 12px}
+}
+@media(prefers-reduced-motion:reduce){
+ .stall-playing,.moment-playing,.stall-title-phase>h3{animation-duration:.01ms!important}
+}
+
+</style>
 </head>
 <body>
 <div id="celebrationFX" aria-hidden="true"><div class="dj-beam one"></div><div class="dj-beam two"></div><div class="dj-beam three"></div></div>
@@ -335,6 +413,7 @@ body .music-box{display:none!important}
  <div class="stall-list" id="stallList"></div>
  <div class="section-head" style="margin-top:35px"><h2 id="foodHeading">স্বাদের সাতকাহন</h2><p id="foodSub">বাঙালির ঐতিহ্যে, রসনার আমন্ত্রণে।</p></div>
  <div class="food-list" id="foodList"></div>
+ <div class="food-menu-sheet" id="foodMenuSummary" aria-label="Complete food menu"></div>
 </section>
 
 <section class="section" id="family">
@@ -512,7 +591,18 @@ function renderStalls(){document.getElementById("stallList").innerHTML=data.stal
 function renderFood(){document.getElementById("foodList").innerHTML=data.food.map((c,i)=>{c.photos=c.photos||[];return `<article class="food-card"><h3>${esc(txt(c.name))}</h3><ul style="padding-left:20px;color:#eadbc7;line-height:1.9;font-size:13px">${c.items.map(it=>`<li>${esc(txt(it))}</li>`).join("")}</ul><div class="photo-grid">${sixPhotos(c.photos,"food:"+i,txt(c.name))}</div></article>`}).join("")}
 function renderFamily(){document.getElementById("familyPhotos").innerHTML=sixPhotos(data.familyPhotos,"family","Family photo")}
 function renderCoverPhoto(){const img=document.getElementById("coverPhotoDisplay"),ph=document.getElementById("coverPhotoPlaceholder");if(!img||!ph)return;if(data.coverPhoto){img.src=data.coverPhoto;img.style.display="block";ph.style.display="none";}else{img.removeAttribute("src");img.style.display="none";ph.style.display="flex";}}
-function render(){applyStatic();renderSlides();renderStalls();renderFood();renderFamily();renderCoverPhoto();document.getElementById("autoBtn").textContent=autoOn?(lang==="bn"?"⏸ অটো প্লে বন্ধ":"⏸ Pause Auto Play"):(lang==="bn"?"▶ অটো প্লে চালু":"▶ Start Auto Play")}
+function renderFoodMenu(){
+ const target=document.getElementById("foodMenuSummary");
+ if(!target)return;
+ const title=lang==="bn"?"সম্পূর্ণ খাবারের মেনু":"Complete Food Menu";
+ const intro=lang==="bn"?"এক নজরে সমস্ত খাবারের তালিকা":"All dishes together in one place";
+ const groups=(data.food||[]).map((category,index)=>{
+  const items=(category.items||[]).map(item=>`<li>${esc(txt(item))}</li>`).join("");
+  return `<div class="menu-group"><h4><span>${String(index+1).padStart(2,"0")}</span>${esc(txt(category.name))}</h4><ul>${items||`<li>${lang==="bn"?"তালিকা শীঘ্রই যোগ করা হবে":"Menu items will be added soon"}</li>`}</ul></div>`;
+ }).join("");
+ target.innerHTML=`<div class="menu-sheet-head"><div class="menu-ornament">✦　❖　✦</div><h2>${title}</h2><p>${intro}</p></div><div class="menu-groups">${groups}</div><div class="menu-sheet-foot">♥ ${lang==="bn"?"আপনাদের জন্য সাদর আয়োজন":"Prepared with love for you"} ♥</div>`;
+}
+function render(){applyStatic();renderSlides();renderStalls();renderFood();renderFoodMenu();renderFamily();renderCoverPhoto();document.getElementById("autoBtn").textContent=autoOn?(lang==="bn"?"⏸ অটো প্লে বন্ধ":"⏸ Pause Auto Play"):(lang==="bn"?"▶ অটো প্লে চালু":"▶ Start Auto Play")}
 function showSlide(i){currentSlide=(i+data.slides.length)%data.slides.length;renderSlides()}
 function nextSlide(){showSlide(currentSlide+1)}function prevSlide(){showSlide(currentSlide-1)}
 function toggleAuto(){autoOn=!autoOn;if(autoTimer)clearInterval(autoTimer);autoTimer=null;if(autoOn)startAuto();render()}
@@ -773,7 +863,7 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
     momentsSequenceRunning=false;cardSequenceRunning=false;
     document.querySelectorAll('#moments .photo-card.moment-playing').forEach(el=>el.classList.remove('moment-playing'));
     document.querySelectorAll('.photo-card.stall-playing').forEach(el=>el.classList.remove('stall-playing'));
-    document.querySelectorAll('.stall-sequence-active,.food-sequence-active').forEach(el=>el.classList.remove('stall-sequence-active','food-sequence-active'));
+    document.querySelectorAll('.stall-sequence-active,.food-sequence-active,.stall-title-phase').forEach(el=>el.classList.remove('stall-sequence-active','food-sequence-active','stall-title-phase'));
     scrollBtn.textContent='▶ '+(isBn()?'স্ক্রল চালান':'Resume Scroll');
   }
   // After a visitor manually scrolls, wait until the gesture settles, then resume automatic scrolling.
@@ -808,8 +898,9 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
       const cards=Array.from(document.querySelectorAll('#slides .slide.active .photo-card')).filter(card=>card.querySelector('img'));
       for(const card of cards){
         if(!momentsSequenceRunning)break;
-        document.querySelectorAll('#moments .photo-card.moment-playing').forEach(el=>el.classList.remove('moment-playing'));
-        card.classList.add('moment-playing');
+        document.querySelectorAll('#moments .photo-card.moment-playing').forEach(el=>el.classList.remove('moment-playing','effect-zoom-in','effect-zoom-out','effect-square-reveal'));
+        const momentEffect=['effect-zoom-in','effect-zoom-out','effect-square-reveal'][Array.from(document.querySelectorAll('#slides .slide.active .photo-card')).filter(el=>el.querySelector('img')).indexOf(card)%3];
+        card.classList.add('moment-playing',momentEffect);
         await wait(4300);
       }
     }
@@ -832,16 +923,26 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
     root.scrollTop+=card.getBoundingClientRect().top-10;
     const isFood=card.classList.contains('food-card');
     card.classList.add(isFood?'food-sequence-active':'stall-sequence-active');
-    for(const photo of photos){
+    // First show the stall/category name as a full-screen title card.
+    card.classList.add('stall-title-phase');
+    await wait(2600);
+    card.classList.remove('stall-title-phase');
+    for(let i=0;i<photos.length;i++){
       if(!cardSequenceRunning)break;
-      card.querySelectorAll('.photo-card.stall-playing').forEach(el=>el.classList.remove('stall-playing'));
-      photo.classList.add('stall-playing');
-      await wait(photos.length===1?3600:2900);
+      card.querySelectorAll('.photo-card.stall-playing').forEach(el=>{
+        el.classList.remove('stall-playing','effect-zoom-in','effect-zoom-out','effect-square-reveal');
+      });
+      const photo=photos[i];
+      const effect=['effect-zoom-in','effect-zoom-out','effect-square-reveal'][i%3];
+      photo.classList.add('stall-playing',effect);
+      await wait(photos.length===1?4200:3400);
       if(!cardSequenceRunning)break;
-      photo.classList.add('stall-fade-out');await wait(380);photo.classList.remove('stall-fade-out');
+      photo.classList.add('stall-fade-out');
+      await wait(520);
+      photo.classList.remove('stall-fade-out','stall-playing',effect);
     }
     card.querySelectorAll('.photo-card.stall-playing').forEach(el=>el.classList.remove('stall-playing'));
-    card.classList.remove('stall-sequence-active','food-sequence-active');
+    card.classList.remove('stall-sequence-active','food-sequence-active','stall-title-phase');
     if(!cardSequenceRunning)return;
     card.dataset.sequenceDone='1';cardSequenceRunning=false;
     scrolling=true;previousTime=0;scrollBtn.textContent='Ⅱ '+(isBn()?'স্ক্রল থামান':'Pause Scroll');
