@@ -112,16 +112,22 @@ body.dj-active #celebrationFX{opacity:1}
 #photoLightbox .lb-close{top:16px;right:16px}#photoLightbox .lb-prev{left:10px;top:50%}#photoLightbox .lb-next{right:10px;top:50%}#photoLightbox .lb-caption{position:absolute;bottom:16px;color:#f6e5c4;font-size:12px;text-align:center;max-width:80vw}
 .photo-card img{cursor:zoom-in;transition:transform .35s ease,filter .35s ease}.photo-card img:active{transform:scale(1.025);filter:brightness(1.08)}
 body.dj-active .section-head h2{text-shadow:0 0 16px #e7c27a55}
-/* Special Moments: caption spotlight, then cinematic photo-by-photo playback */
-#moments.moments-sequence-active .slide.active .section-head{position:relative;z-index:5;padding:22px 14px;margin:0 auto 18px;max-width:900px;border:1px solid #d8ad62;border-radius:22px;background:linear-gradient(135deg,#4b1723ee,#211016f2);box-shadow:0 0 0 5px #d8ad6220,0 12px 42px #0009;animation:momentCaptionIn .8s cubic-bezier(.2,.8,.2,1) both}
-#moments.moments-sequence-active .slide.active .section-head h2{font-size:clamp(32px,7vw,58px);line-height:1.3;color:#ffe2a0;text-shadow:0 2px 0 #6e3c12,0 0 18px #e9bb67aa;letter-spacing:.02em}
-#moments.moments-sequence-active .slide.active .section-head p{font-size:clamp(17px,4vw,23px);color:#fff0d2;line-height:1.6}
-#moments.moments-sequence-active .slide.active .photo-card{opacity:.42;filter:saturate(.75);transition:opacity .35s ease,filter .35s ease}
-#moments.moments-sequence-active .slide.active .photo-card.moment-playing{opacity:1;filter:saturate(1.12) brightness(1.12)}
-@keyframes momentCaptionIn{from{opacity:0;transform:translateY(18px) scale(.88)}to{opacity:1;transform:translateY(0) scale(1)}}
-#moments .photo-card.moment-playing{position:relative;z-index:4;transform:scale(1.055);border:2px solid #f6d58f;box-shadow:0 0 0 5px #e7c27a22,0 0 34px #e7c27a99;filter:brightness(1.12);transition:transform .35s ease,box-shadow .35s ease,filter .35s ease}
-#moments .photo-card.moment-playing:after{content:"♥";position:absolute;right:9px;top:8px;color:#ffe7a8;font-size:22px;text-shadow:0 0 12px #d69a38;pointer-events:none;animation:momentHeart 1s ease-in-out infinite alternate}
-@keyframes momentHeart{to{transform:scale(1.25);opacity:.7}}
+/* Special Moments: full-screen title card followed by ONE full-screen photo at a time. */
+#moments.moments-sequence-active{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;z-index:9998!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:radial-gradient(ellipse at center,#381923 0%,#10090d 72%)!important;display:block!important}
+#moments.moments-sequence-active>.section-head,#moments.moments-sequence-active>#slideNav,#moments.moments-sequence-active>div:not(#slides){display:none!important}
+#moments.moments-sequence-active #slides{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important}
+#moments.moments-sequence-active #slides .slide{display:none!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important}
+#moments.moments-sequence-active #slides .slide.active{display:block!important}
+#moments.moments-sequence-active .slide.active .section-head{position:absolute!important;inset:0!important;z-index:20!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important;padding:28px 22px!important;margin:0!important;width:100%!important;max-width:none!important;height:100%!important;box-sizing:border-box!important;border:0!important;border-radius:0!important;background:linear-gradient(145deg,#4b1723f5,#140b10f8)!important;box-shadow:inset 0 0 70px #d8ad6222!important;animation:momentCaptionIn .8s cubic-bezier(.2,.8,.2,1) both}
+#moments.moments-sequence-active .slide.active .section-head h2{font-size:clamp(34px,8vw,64px)!important;line-height:1.3!important;color:#ffe2a0!important;text-shadow:0 2px 0 #6e3c12,0 0 18px #e9bb67aa!important;letter-spacing:.02em!important}
+#moments.moments-sequence-active .slide.active .section-head p{font-size:clamp(17px,4.5vw,25px)!important;color:#fff0d2!important;line-height:1.6!important}
+#moments.moments-sequence-active .slide.active .photo-grid{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;display:block!important}
+#moments.moments-sequence-active .slide.active .photo-card{display:none!important}
+#moments.moments-sequence-active .slide.active .photo-card.moment-playing{display:flex!important;position:fixed!important;inset:0!important;z-index:30!important;width:100vw!important;height:100vh!important;height:100dvh!important;min-height:100vh!important;margin:0!important;padding:0!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;box-sizing:border-box!important;border:0!important;border-radius:0!important;background:#080609!important;box-shadow:none!important;opacity:1!important;filter:none!important;transform:none!important;animation:momentPhotoIn .7s ease both!important}
+#moments.moments-sequence-active .slide.active .photo-card.moment-playing img{display:block!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:100vw!important;max-height:100dvh!important;min-height:0!important;object-fit:contain!important;object-position:center!important;background:#080609!important;border:0!important;border-radius:0!important}
+#moments.moments-sequence-active .slide.active .photo-card.moment-playing .photo-caption{z-index:3;font-size:14px;padding:10px 14px;background:#100b0bd9}
+@keyframes momentCaptionIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+@keyframes momentPhotoIn{from{opacity:0}to{opacity:1}}
 
 /* Stall and food-category galleries: one photo at a time, with a calm fade. */
 .stall-sequence-active .photo-grid,.food-sequence-active .photo-grid{display:block;min-height:clamp(230px,48vh,430px)}
@@ -732,13 +738,13 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
       if(typeof showSlide==='function')showSlide(si);
       section.classList.add('moments-sequence-active');
       // First spotlight this option's caption/title so it fills the screen.
-      await wait(2500);
+      await wait(3000);
       const cards=Array.from(document.querySelectorAll('#slides .slide.active .photo-card')).filter(card=>card.querySelector('img'));
       for(const card of cards){
         if(!momentsSequenceRunning)break;
         document.querySelectorAll('#moments .photo-card.moment-playing').forEach(el=>el.classList.remove('moment-playing'));
         card.classList.add('moment-playing');
-        await wait(2800);
+        await wait(4300);
       }
     }
     document.querySelectorAll('#moments .photo-card.moment-playing').forEach(el=>el.classList.remove('moment-playing'));
