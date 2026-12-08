@@ -669,7 +669,7 @@ function photoCard(photo,owner,idx,label){
  let has=!!photo;
  if(!has && !adminMode)return "";
  let picker=`<input type="file" accept="image/*" onchange="uploadPhoto(event,'${owner}',${idx})">`;
- return `<div class="photo-card ${has?"":"empty"}">${has?`<img src="${photo}" alt="${esc(label)}">${adminMode?`<button class="remove-photo" onclick="event.stopPropagation();removePhoto('${owner}',${idx})">✕ Remove</button><label class="upload-label">${lang==="bn"?"ছবি বদলান":"Change photo"}${picker}</label>`:""}`:`<label class="photo-placeholder"><b>＋</b>${esc(label)}<br><span>${lang==="bn"?"ছবি যোগ করতে চাপুন":"Tap to add photo"}</span>${picker}</label>`}</div>`;
+ return `<div class="photo-card ${has?"":"empty"}">${has?`<img src="${photo}" alt="${esc(label)}"><div class="photo-caption">${esc(label)}</div>${adminMode?`<button class="remove-photo" onclick="event.stopPropagation();removePhoto('${owner}',${idx})">✕ Remove</button><label class="upload-label">${lang==="bn"?"ছবি বদলান":"Change photo"}${picker}</label>`:""}`:`<label class="photo-placeholder"><b>＋</b>${esc(label)}<br><span>${lang==="bn"?"ছবি যোগ করতে চাপুন":"Tap to add photo"}</span>${picker}</label>`}</div>`;
 }
 function sixPhotos(arr,owner,label){let out="";for(let i=0;i<6;i++)out+=photoCard(arr[i]||"",owner,i,label+" "+(i+1));return out}
 function renderSlides(){let nav="",body="";data.slides.forEach((s,i)=>{nav+=`<button class="dot ${i===currentSlide?"active":""}" aria-label="Slide ${i+1}" onclick="showSlide(${i})"></button>`;body+=`<article class="slide ${i===currentSlide?"active":""}"><div class="section-head"><h2>${esc(txt(s.title))}</h2><p>${esc(txt(s.sub))}</p></div><div class="photo-grid">${sixPhotos(s.photos,"slide:"+i,txt(s.title))}</div></article>`});document.getElementById("slideNav").innerHTML=nav;document.getElementById("slides").innerHTML=body}
@@ -947,7 +947,7 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
     if(startTimer){clearTimeout(startTimer);startTimer=0;}
     // Let an in-flight wait resolve naturally; its running flag is now false, so the sequence exits safely.
     momentsSequenceRunning=false;cardSequenceRunning=false;
-    document.querySelectorAll('#moments .photo-card.moment-playing').forEach(el=>el.classList.remove('moment-playing','effect-page-turn','effect-3d-flip','effect-mirror-flip','effect-cinematic-reveal'));
+    document.querySelectorAll('#moments .photo-card.moment-playing').forEach(el=>el.classList.remove('moment-playing','effect-book-page','effect-page-turn','effect-3d-flip','effect-mirror-flip','effect-cinematic-reveal'));
     const momentSection=document.getElementById('moments');if(momentSection)momentSection.classList.remove('moments-sequence-active','moment-title-phase','moment-photo-phase');
     document.querySelectorAll('.photo-card.stall-playing').forEach(el=>el.classList.remove('stall-playing'));
     document.querySelectorAll('.stall-sequence-active,.food-sequence-active,.stall-title-phase').forEach(el=>el.classList.remove('stall-sequence-active','food-sequence-active','stall-title-phase'));
@@ -972,8 +972,7 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
     momentsSequenceRunning=true;scrolling=false;if(rafId)cancelAnimationFrame(rafId);rafId=0;previousTime=0;
     root.scrollTop+=section.getBoundingClientRect().top-8;
     section.classList.add('moments-sequence-active','moment-title-phase');
-    const effects=['effect-page-turn','effect-3d-flip','effect-mirror-flip','effect-cinematic-reveal'];
-    const effectClasses=effects.join(' ');
+    const pageEffect='effect-book-page';
     for(let si=0;si<slideCount&&momentsSequenceRunning;si++){
       if(typeof showSlide==='function')showSlide(si);
       const cards=Array.from(document.querySelectorAll('#slides .slide.active .photo-card')).filter(card=>{
@@ -990,18 +989,20 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
       for(let pi=0;pi<cards.length;pi++){
         if(!momentsSequenceRunning)break;
         document.querySelectorAll('#moments .photo-card.moment-playing').forEach(el=>{
-          el.classList.remove('moment-playing',...effects);
+          el.classList.remove('moment-playing','effect-book-page','effect-page-turn','effect-3d-flip','effect-mirror-flip','effect-cinematic-reveal');
         });
         const card=cards[pi];
         const img=card.querySelector('img');
-        if(img && img.decode){try{await Promise.race([img.decode(),wait(900)]);}catch(e){}}
+        if(img && img.decode){try{await Promise.race([img.decode().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,900))]);}catch(e){}}
         if(!momentsSequenceRunning)break;
-        card.classList.add('moment-playing',effects[pi%effects.length]);
-        // Give each photo enough time to be viewed; a single-photo category gets longer.
-        await wait(cards.length===1?4600:3600);
+        // Restart the same realistic book-page turn for every single photo.
+        void card.offsetWidth;
+        card.classList.add('moment-playing',pageEffect);
+        // Keep the photo and its bottom caption on screen long enough to read.
+        await wait(cards.length===1?5200:4300);
       }
     }
-    document.querySelectorAll('#moments .photo-card.moment-playing').forEach(el=>el.classList.remove('moment-playing',...effects));
+    document.querySelectorAll('#moments .photo-card.moment-playing').forEach(el=>el.classList.remove('moment-playing','effect-book-page','effect-page-turn','effect-3d-flip','effect-mirror-flip','effect-cinematic-reveal'));
     section.classList.remove('moments-sequence-active','moment-title-phase','moment-photo-phase');
     if(!momentsSequenceRunning)return;
     momentsSequenceRunning=false;momentsSequenceDone=true;
@@ -1077,28 +1078,49 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
   scrollBtn.addEventListener('click',()=>{if(scrolling||startTimer||momentsSequenceRunning||cardSequenceRunning)stopAutoScroll();else startAutoScroll();});
   // Pause only for deliberate manual wheel/drag scrolling, never for ordinary taps.
   window.addEventListener('wheel',e=>{if(e.deltaY<0)resetSequencesForUpwardReview();if(scrolling||momentsSequenceRunning||cardSequenceRunning)stopAutoScroll();scheduleAutoResume();},{passive:true});
-  window.addEventListener('touchstart',e=>{touchStartY=e.touches&&e.touches.length?e.touches[0].clientY:0;lastTouchY=touchStartY;},{passive:true});
-  window.addEventListener('touchmove',e=>{
-    if(!e.touches||!e.touches.length)return;
-    const y=e.touches[0].clientY;
-    if(Math.abs(y-touchStartY)>18){if(y>lastTouchY)resetSequencesForUpwardReview();if(scrolling||momentsSequenceRunning||cardSequenceRunning)stopAutoScroll();touchStartY=y;lastTouchY=y;}
+  let touchMoved=false,touchOnControl=false;
+  window.addEventListener('touchstart',e=>{
+    touchMoved=false;
+    const target=e.target;
+    touchOnControl=!!(target&&target.closest&&target.closest('#pageScrollControl,#floatingMusic,#visitorLangDock,#visitorSocialDock,button,a,input,label,#photoLightbox'));
+    touchStartY=e.touches&&e.touches.length?e.touches[0].clientY:0;lastTouchY=touchStartY;
   },{passive:true});
-  window.addEventListener('touchend',scheduleAutoResume,{passive:true});
+  window.addEventListener('touchmove',e=>{
+    if(touchOnControl||!e.touches||!e.touches.length)return;
+    const y=e.touches[0].clientY;
+    if(Math.abs(y-touchStartY)>18){
+      touchMoved=true;
+      if(y>lastTouchY)resetSequencesForUpwardReview();
+      if(scrolling||momentsSequenceRunning||cardSequenceRunning)stopAutoScroll();
+      touchStartY=y;lastTouchY=y;
+    }
+  },{passive:true});
+  window.addEventListener('touchend',()=>{
+    // A tap (including a tap on Play/Pause) never schedules a scroll restart.
+    if(touchMoved&&!touchOnControl)scheduleAutoResume();
+    touchMoved=false;touchOnControl=false;
+  },{passive:true});
+  window.addEventListener('touchcancel',()=>{touchMoved=false;touchOnControl=false;},{passive:true});
   window.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','PageDown','PageUp',' '].includes(e.key)&&!e.target.matches('input,textarea,button')){if(e.key==='ArrowUp'||e.key==='PageUp')resetSequencesForUpwardReview();if(scrolling||momentsSequenceRunning||cardSequenceRunning)stopAutoScroll();scheduleAutoResume();}});
 
-  let qPopupTimer=0,qPopupHideTimer=0,qPopupCount=0;
+  let qPopupTimers=[],qPopupHideTimer=0,qPopupCount=0;
+  function showQPopup(){
+    const q=document.getElementById('presentedByQ');
+    if(!q||!document.body.classList.contains('experience-started')||qPopupCount>=3)return;
+    qPopupCount++;
+    q.classList.remove('q-pop-hide','q-pop-show');
+    void q.offsetWidth;
+    q.classList.add('q-pop-show');
+    if(qPopupHideTimer)clearTimeout(qPopupHideTimer);
+    qPopupHideTimer=setTimeout(()=>{
+      q.classList.remove('q-pop-show');q.classList.add('q-pop-hide');
+      setTimeout(()=>q.classList.remove('q-pop-hide'),750);
+    },4200);
+  }
   function scheduleQPopup(){
-    if(qPopupCount>=3)return;
-    if(qPopupTimer)clearTimeout(qPopupTimer);
-    qPopupTimer=setTimeout(()=>{
-      const q=document.getElementById('presentedByQ');
-      if(q&&document.body.classList.contains('experience-started')&&qPopupCount<3){
-        qPopupCount++;q.classList.remove('q-pop-hide');q.classList.add('q-pop-show');
-        if(qPopupHideTimer)clearTimeout(qPopupHideTimer);
-        qPopupHideTimer=setTimeout(()=>{q.classList.remove('q-pop-show');q.classList.add('q-pop-hide');setTimeout(()=>q.classList.remove('q-pop-hide'),700);},3600);
-      }
-      scheduleQPopup();
-    },22000+Math.floor(Math.random()*26000));
+    qPopupTimers.forEach(clearTimeout);qPopupTimers=[];qPopupCount=0;
+    // Three deliberate, advertisement-like interstitials during the celebration.
+    [14000,76000,138000].forEach(delay=>qPopupTimers.push(setTimeout(showQPopup,delay)));
   }
   function startCelebration(){
     const root=document.scrollingElement||document.documentElement;root.scrollTop=0;
@@ -1297,6 +1319,70 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
  #moments.moments-sequence-active.moment-photo-phase .slide.active .photo-card.moment-playing .photo-caption{bottom:calc(100px + env(safe-area-inset-bottom,0px))!important;max-height:16dvh!important}
 }
 @media(prefers-reduced-motion:reduce){#moments .photo-card.moment-playing.effect-page-turn,#moments .photo-card.moment-playing.effect-3d-flip,#moments .photo-card.moment-playing.effect-mirror-flip,#moments .photo-card.moment-playing.effect-cinematic-reveal{animation-duration:.01ms!important}}
+</style>
+
+
+
+<style id="verified-final-behaviour-fixes">
+/* ONE transition only: a page turning from the left, like opening a photo album. */
+@keyframes weddingBookPageTurn{
+  0%{opacity:.35;transform:perspective(1500px) rotateY(-102deg);transform-origin:left center;filter:brightness(.58)}
+  42%{opacity:1;transform:perspective(1500px) rotateY(13deg);transform-origin:left center;filter:brightness(1.08)}
+  72%{transform:perspective(1500px) rotateY(-4deg);transform-origin:left center;filter:brightness(1.02)}
+  100%{opacity:1;transform:perspective(1500px) rotateY(0);transform-origin:left center;filter:none}
+}
+#moments.moments-sequence-active .slide.active .photo-card.moment-playing.effect-book-page{
+  animation:weddingBookPageTurn 1.35s cubic-bezier(.22,.72,.18,1) both!important;
+  transform-origin:left center!important;transform-style:preserve-3d!important;
+  backface-visibility:hidden!important;will-change:transform,opacity,filter!important;
+}
+#moments.moments-sequence-active .slide.active .photo-card.moment-playing.effect-book-page::after{
+  content:"";position:absolute;inset:0;z-index:4;pointer-events:none;
+  background:linear-gradient(90deg,rgba(255,246,220,.46),rgba(255,246,220,.08) 9%,transparent 24%);
+  opacity:0;animation:bookPageSheen 1.35s ease-out both;
+}
+@keyframes bookPageSheen{0%{opacity:.95}45%{opacity:.38}100%{opacity:0}}
+
+/* Photo caption is a real element (previous HTML had CSS for it but no element). */
+.photo-card .photo-caption{display:none}
+#moments.moments-sequence-active.moment-photo-phase .slide.active .section-head{display:none!important}
+#moments.moments-sequence-active.moment-photo-phase .slide.active .photo-card.moment-playing .photo-caption{
+  display:block!important;position:fixed!important;left:50%!important;right:auto!important;
+  bottom:calc(14px + env(safe-area-inset-bottom,0px))!important;top:auto!important;
+  transform:translateX(-50%)!important;z-index:10070!important;
+  width:min(76vw,620px)!important;max-width:calc(100vw - 128px)!important;
+  max-height:22dvh!important;overflow:auto!important;box-sizing:border-box!important;
+  padding:11px 14px!important;border:1px solid #e7c27a!important;border-radius:16px!important;
+  background:linear-gradient(135deg,rgba(35,12,20,.96),rgba(12,7,10,.96))!important;
+  color:#fff0d2!important;text-align:center!important;font-size:clamp(12px,3.4vw,16px)!important;
+  font-weight:700!important;line-height:1.45!important;white-space:normal!important;
+  overflow-wrap:anywhere!important;box-shadow:0 5px 24px #000b!important;
+}
+
+/* Fixed Play/Pause button: only this button toggles automatic scrolling. */
+#pageScrollControl{touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;user-select:none!important}
+#floatingMusic,#visitorLangDock,#visitorSocialDock{touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important}
+#presentedByQ{display:none!important;position:fixed!important;inset:0!important;z-index:10080!important;
+  width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;
+  margin:0!important;padding:22px!important;box-sizing:border-box!important;
+  align-items:center!important;justify-content:center!important;flex-direction:column!important;
+  pointer-events:none!important;opacity:0!important;
+  background:radial-gradient(ellipse at center,#551b30f7 0%,#16070ef5 76%)!important;
+  box-shadow:inset 0 0 90px #e7c27a33!important}
+#presentedByQ.q-pop-show,#presentedByQ.q-pop-hide{display:flex!important}
+#presentedByQ.q-pop-show{opacity:1!important;animation:qPopIn .7s ease both!important}
+#presentedByQ.q-pop-hide{opacity:0!important;animation:qPopOut .65s ease both!important}
+#presentedByQ img{display:block!important;width:min(46vw,180px)!important;max-height:25vh!important;object-fit:contain!important}
+@media(max-width:620px){
+ #moments.moments-sequence-active.moment-photo-phase .slide.active .photo-card.moment-playing .photo-caption{
+   width:min(72vw,420px)!important;max-width:calc(100vw - 116px)!important;
+   bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;
+   max-height:20dvh!important;padding:9px 10px!important;font-size:12px!important;
+ }
+ #pageScrollControl{min-width:92px!important;min-height:40px!important}
+ #presentedByQ{padding:16px!important}
+}
+@media(prefers-reduced-motion:reduce){#moments .photo-card.moment-playing.effect-book-page{animation-duration:.01ms!important}#presentedByQ.q-pop-show{animation:none!important}}
 </style>
 
 </body></html>
