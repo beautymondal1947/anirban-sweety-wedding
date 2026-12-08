@@ -636,6 +636,14 @@ const defaultData={
  familyPhotos:[]
 };
 let data=loadData(),lang=(new URLSearchParams(location.search).get("source")==="qr"?"bn":(localStorage.getItem("asWeddingLanguage")==="en"?"en":"bn")),currentSlide=0,autoTimer=null,autoOn=false;
+function enableWeddingStartButton(){
+ const btn=document.querySelector('.cover-start');
+ if(!btn)return;
+ btn.disabled=false;btn.removeAttribute('aria-busy');
+ btn.style.opacity='';btn.style.cursor='';
+ btn.textContent=lang==='bn'?(btn.dataset.bn||'▶ অনুষ্ঠান শুরু করুন'):(btn.dataset.en||'▶ Start Celebration');
+}
+
 (data.food||[]).forEach(c=>{if(!Array.isArray(c.photos))c.photos=[];});if(!data.musicUrl)data.musicUrl="";
 function clone(x){return JSON.parse(JSON.stringify(x))}
 function loadData(){try{return Object.assign(clone(defaultData),JSON.parse(localStorage.getItem("asWeddingV3")||"{}"))}catch(e){return clone(defaultData)}}
@@ -851,6 +859,15 @@ function exportBackup(){let blob=new Blob([JSON.stringify(data,null,2)],{type:"a
 function importBackup(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{data=Object.assign(clone(defaultData),JSON.parse(r.result));persist();buildAdmin();render();toast("Backup restored")}catch(e){toast("Invalid backup file")}};r.readAsText(f)}
 function resetAll(){if(confirm("সব পরিবর্তন মুছে ডেমো কনটেন্ট ফিরিয়ে আনবেন?")){data=clone(defaultData);persist();buildAdmin();render()}}
 render();renderCoverPhoto();startAuto();loadSong();
+// Avoid a too-early Start click before Firestore has supplied the saved song URL.
+const initialStartButton=document.querySelector('.cover-start');
+if(cloudReady&&initialStartButton){
+ initialStartButton.disabled=true;initialStartButton.setAttribute('aria-busy','true');
+ initialStartButton.textContent=lang==='bn'?'অনুষ্ঠানের তথ্য লোড হচ্ছে…':'Loading celebration…';
+ initialStartButton.style.opacity='.72';initialStartButton.style.cursor='wait';
+ // Network-error fallback: allow the page to start even if Firebase is unreachable.
+ setTimeout(enableWeddingStartButton,8000);
+}else{enableWeddingStartButton();}
 // Realtime cloud sync: every visitor receives admin edits immediately.
 if(cloudReady){
  document.getElementById("cloudStatus").textContent="☁ Live cloud sync enabled";
@@ -861,9 +878,9 @@ if(cloudReady){
   if(user && (!ADMIN_EMAIL || ADMIN_EMAIL.includes("PASTE_") || user.email!==ADMIN_EMAIL)){auth.signOut();adminMode=false;toast("এই অ্যাকাউন্ট Admin নয়");return;}
   if(!cloudUnsubscribe){
    cloudUnsubscribe=db.collection("wedding").doc("site").onSnapshot(snap=>{
-    if(snap.exists && snap.data().payload){data=Object.assign(clone(defaultData),snap.data().payload);render();loadSong();}
-    else if(currentUser){seedCloudFromLocal();}
-   },err=>{console.error(err);document.getElementById("loginStatus").textContent="Cloud sync error: "+err.code;});
+    if(snap.exists && snap.data().payload){data=Object.assign(clone(defaultData),snap.data().payload);render();loadSong().then(enableWeddingStartButton);}
+    else{enableWeddingStartButton();if(currentUser)seedCloudFromLocal();}
+   },err=>{console.error(err);document.getElementById("loginStatus").textContent="Cloud sync error: "+err.code;enableWeddingStartButton();});
   }
   render();
  });
@@ -1131,6 +1148,10 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
   async function startCelebration(){
     // Start audio immediately inside the actual Start-button click gesture.
     // Do not await anything before calling play(), otherwise mobile Chrome may block it.
+    if(audio && !audio.src && data && data.musicUrl){
+      audio.src=data.musicUrl;
+      audio.load();
+    }
     if(audio && audio.src){
       audio.muted=false;
       const musicStart=audio.play();
@@ -1446,4 +1467,23 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
 #moments .photo-card.moment-playing.effect-book-page::after{
   animation:bookPageSheen 2.55s ease-out both!important;
 }
+</style>
+
+<style id="final-corrected-start-and-photo-page-turn">
+/* Strong selector intentionally overrides the earlier momentPhotoIn animation. */
+#moments.moments-sequence-active .slide.active .photo-card.moment-playing.effect-book-page img,
+.stall-sequence-active .photo-card.stall-playing.effect-book-page img,
+.food-sequence-active .photo-card.stall-playing.effect-book-page img,
+.family-sequence-active .photo-card.stall-playing.effect-book-page img{
+  animation:weddingBookPageTurn 2.8s cubic-bezier(.42,.02,.22,1) both!important;
+  transform-origin:left center!important;transform-style:preserve-3d!important;
+  backface-visibility:hidden!important;will-change:transform,opacity,filter!important;
+}
+#moments.moments-sequence-active .slide.active .photo-card.moment-playing.effect-book-page,
+.stall-sequence-active .photo-card.stall-playing.effect-book-page,
+.food-sequence-active .photo-card.stall-playing.effect-book-page,
+.family-sequence-active .photo-card.stall-playing.effect-book-page{
+  animation:momentPhotoIn .7s ease both!important;
+}
+.cover-start:disabled{opacity:.72!important;cursor:wait!important;filter:saturate(.75)}
 </style>
