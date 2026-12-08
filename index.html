@@ -567,7 +567,7 @@ body .music-box{display:none!important}
   <a href="https://www.facebook.com/share/1AJ3vYDHHM/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer">📘 FACEBOOK</a>
   <a href="https://www.instagram.com/chandamamatales407/" target="_blank" rel="noopener noreferrer">📸 INSTAGRAM</a>
 </nav>
-<div id="openingPortraitOverlay" aria-hidden="true"><img alt="Anirban and Sweety opening portrait"></div>
+<div id="openingPortraitOverlay" aria-hidden="true"><img alt="Anirban and Sweety opening portrait"><div class="opening-portrait-caption"><strong data-bn="অনির্বাণ ♥ সুইটি" data-en="Anirban ♥ Sweety">অনির্বাণ ♥ সুইটি</strong><span data-bn="একটি নতুন পথচলার গল্প" data-en="A beautiful new beginning">একটি নতুন পথচলার গল্প</span></div></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -635,7 +635,7 @@ const defaultData={
  familyMessage:{bn:"দুটি মন আজ বাঁধল ঘর,\nআনন্দে ভরুক জীবনভর।\nআপনাদের আশীর্বাদ, স্নেহ আর ভালোবাসায়\nনতুন পথচলা হোক মধুময়।\nএসেছেন বলে ধন্য আমরা—ভালো থাকুন সবাই।",en:"Two hearts begin a life together,\nMay joy stay with them forever.\nWith your blessings, affection and love,\nMay their journey shine bright from above.\nThank you for being part of our celebration."},
  familyPhotos:[]
 };
-let data=loadData(),lang=(localStorage.getItem("asWeddingLanguage")==="en"?"en":"bn"),currentSlide=0,autoTimer=null,autoOn=false;
+let data=loadData(),lang=(new URLSearchParams(location.search).get("source")==="qr"?"bn":(localStorage.getItem("asWeddingLanguage")==="en"?"en":"bn")),currentSlide=0,autoTimer=null,autoOn=false;
 (data.food||[]).forEach(c=>{if(!Array.isArray(c.photos))c.photos=[];});if(!data.musicUrl)data.musicUrl="";
 function clone(x){return JSON.parse(JSON.stringify(x))}
 function loadData(){try{return Object.assign(clone(defaultData),JSON.parse(localStorage.getItem("asWeddingV3")||"{}"))}catch(e){return clone(defaultData)}}
@@ -675,7 +675,7 @@ function sixPhotos(arr,owner,label){let out="";for(let i=0;i<6;i++)out+=photoCar
 function renderSlides(){let nav="",body="";data.slides.forEach((s,i)=>{nav+=`<button class="dot ${i===currentSlide?"active":""}" aria-label="Slide ${i+1}" onclick="showSlide(${i})"></button>`;body+=`<article class="slide ${i===currentSlide?"active":""}"><div class="section-head"><h2>${esc(txt(s.title))}</h2><p>${esc(txt(s.sub))}</p></div><div class="photo-grid">${sixPhotos(s.photos,"slide:"+i,txt(s.title))}</div></article>`});document.getElementById("slideNav").innerHTML=nav;document.getElementById("slides").innerHTML=body}
 function renderStalls(){document.getElementById("stallList").innerHTML=data.stalls.map((s,i)=>`<article class="stall-card"><h3>${esc(txt(s.name))}</h3><div class="photo-grid">${sixPhotos(s.photos,"stall:"+i,txt(s.name))}</div></article>`).join("")}
 function renderFood(){document.getElementById("foodList").innerHTML=data.food.map((c,i)=>{c.photos=c.photos||[];return `<article class="food-card"><h3>${esc(txt(c.name))}</h3><ul style="padding-left:20px;color:#eadbc7;line-height:1.9;font-size:13px">${c.items.map(it=>`<li>${esc(txt(it))}</li>`).join("")}</ul><div class="photo-grid">${sixPhotos(c.photos,"food:"+i,txt(c.name))}</div></article>`}).join("")}
-function renderFamily(){document.getElementById("familyPhotos").innerHTML=sixPhotos(data.familyPhotos,"family","Family photo")}
+function renderFamily(){document.getElementById("familyPhotos").innerHTML=sixPhotos(data.familyPhotos,"family",lang==="bn"?"স্বাগতম আমন্ত্রণ":"A Warm Welcome")}
 function renderCoverPhoto(){const img=document.getElementById("coverPhotoDisplay"),ph=document.getElementById("coverPhotoPlaceholder");if(!img||!ph)return;if(data.coverPhoto){img.src=data.coverPhoto;img.style.display="block";ph.style.display="none";}else{img.removeAttribute("src");img.style.display="none";ph.style.display="flex";}}
 function renderFoodMenu(){
  const target=document.getElementById("foodMenuSummary");
@@ -891,8 +891,8 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
   const audio=document.getElementById('weddingAudio');
   const musicBtn=document.getElementById('floatingMusic');
   const scrollBtn=document.getElementById('pageScrollControl');
-  let wakeLock=null, scrolling=false, rafId=0, previousTime=0, startTimer=0, sequenceTimer=0;
-  let gallery=[],galleryIndex=0,touchStartY=0, momentsSequenceRunning=false, momentsSequenceDone=false, cardSequenceRunning=false, manualResumeTimer=0, lastTouchY=0;
+  let wakeLock=null, scrolling=false, playbackPaused=false, rafId=0, previousTime=0, startTimer=0, sequenceTimer=0;
+  let gallery=[],galleryIndex=0,touchStartY=0, momentsSequenceRunning=false, momentsSequenceDone=false, cardSequenceRunning=false, familySequenceRunning=false, familySequenceDone=false, manualResumeTimer=0, lastTouchY=0;
   const SPEED=76; // slightly slower, still steady and readable
   const isBn=()=>typeof lang==='undefined'||lang==='bn';
 
@@ -942,27 +942,37 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
   audio.addEventListener('play',()=>{updateMusicButton();keepScreenAwake();});
   audio.addEventListener('pause',updateMusicButton);audio.addEventListener('ended',updateMusicButton);
 
-  function stopAutoScroll(){
-    scrolling=false;if(rafId)cancelAnimationFrame(rafId);rafId=0;previousTime=0;
-    if(startTimer){clearTimeout(startTimer);startTimer=0;}
-    // Let an in-flight wait resolve naturally; its running flag is now false, so the sequence exits safely.
-    momentsSequenceRunning=false;cardSequenceRunning=false;
-    document.querySelectorAll('#moments .photo-card.moment-playing').forEach(el=>el.classList.remove('moment-playing','effect-book-page','effect-page-turn','effect-3d-flip','effect-mirror-flip','effect-cinematic-reveal'));
-    const momentSection=document.getElementById('moments');if(momentSection)momentSection.classList.remove('moments-sequence-active','moment-title-phase','moment-photo-phase');
-    document.querySelectorAll('.photo-card.stall-playing').forEach(el=>el.classList.remove('stall-playing'));
-    document.querySelectorAll('.stall-sequence-active,.food-sequence-active,.stall-title-phase').forEach(el=>el.classList.remove('stall-sequence-active','food-sequence-active','stall-title-phase'));
-    scrollBtn.textContent='▶ '+(isBn()?'স্ক্রল চালান':'Resume Scroll');
+  function updateScrollButton(){
+    scrollBtn.textContent=(playbackPaused||(!scrolling&&!momentsSequenceRunning&&!cardSequenceRunning&&!familySequenceRunning)?'▶ ':'Ⅱ ')+(isBn()?'স্ক্রল চালান':'Resume Scroll');
+    if(!playbackPaused&&(scrolling||momentsSequenceRunning||cardSequenceRunning||familySequenceRunning))scrollBtn.textContent='Ⅱ '+(isBn()?'স্ক্রল থামান':'Pause Scroll');
   }
-  // After a visitor manually scrolls, wait until the gesture settles, then resume automatic scrolling.
+  function pausePlayback(){
+    playbackPaused=true;scrolling=false;
+    if(rafId)cancelAnimationFrame(rafId);rafId=0;previousTime=0;
+    updateScrollButton();
+  }
+  function resumePlayback(){
+    if(!document.body.classList.contains('experience-started'))return;
+    playbackPaused=false;
+    if(startTimer){updateScrollButton();return;}
+    if(momentsSequenceRunning||cardSequenceRunning||familySequenceRunning){updateScrollButton();return;}
+    startAutoScroll();
+  }
+  // Kept as a compatibility name for existing calls; pausing never destroys sequence progress.
+  function stopAutoScroll(){pausePlayback();}
   function scheduleAutoResume(){
     if(!document.body.classList.contains('experience-started'))return;
     if(manualResumeTimer)clearTimeout(manualResumeTimer);
-    manualResumeTimer=setTimeout(()=>{
-      manualResumeTimer=0;
-      if(!scrolling&&!momentsSequenceRunning&&!cardSequenceRunning)startAutoScroll();
-    },1300);
+    manualResumeTimer=setTimeout(()=>{manualResumeTimer=0;resumePlayback();},900);
   }
-  function wait(ms){return new Promise(resolve=>{sequenceTimer=setTimeout(()=>{sequenceTimer=0;resolve();},ms);});}
+  const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  async function wait(ms){
+    let remaining=ms;
+    while(remaining>0){
+      await delay(100);
+      if(!playbackPaused)remaining-=100;
+    }
+  }
   async function playAllMomentPhotos(){
     if(momentsSequenceRunning||momentsSequenceDone)return;
     const section=document.getElementById('moments');
@@ -1006,10 +1016,10 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
     section.classList.remove('moments-sequence-active','moment-title-phase','moment-photo-phase');
     if(!momentsSequenceRunning)return;
     momentsSequenceRunning=false;momentsSequenceDone=true;
-    // Continue normal page auto-scroll immediately after the Special Moments section.
+    await showQPopup(1500);
+    if(playbackPaused)return;
     root.scrollTop=Math.min(root.scrollHeight-window.innerHeight,section.offsetTop+section.offsetHeight-window.innerHeight+12);
-    scrolling=true;previousTime=0;scrollBtn.textContent='Ⅱ '+(isBn()?'স্ক্রল থামান':'Pause Scroll');
-    rafId=requestAnimationFrame(scrollFrame);
+    scrolling=true;previousTime=0;updateScrollButton();rafId=requestAnimationFrame(scrollFrame);
   }
   async function playCardPhotos(card){
     if(cardSequenceRunning||!card||card.dataset.sequenceDone==='1')return;
@@ -1019,34 +1029,49 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
     const root=document.scrollingElement||document.documentElement;
     root.scrollTop+=card.getBoundingClientRect().top-10;
     const isFood=card.classList.contains('food-card');
-    card.classList.add(isFood?'food-sequence-active':'stall-sequence-active');
-    // First show the stall/category name as a full-screen title card.
-    card.classList.add('stall-title-phase');
-    await wait(2600);
+    card.classList.add(isFood?'food-sequence-active':'stall-sequence-active','stall-title-phase');
+    await wait(2200);
     card.classList.remove('stall-title-phase');
-    for(let i=0;i<photos.length;i++){
+    for(const photo of photos){
       if(!cardSequenceRunning)break;
-      card.querySelectorAll('.photo-card.stall-playing').forEach(el=>{
-        el.classList.remove('stall-playing','effect-zoom-in','effect-zoom-out','effect-square-reveal','effect-slide-left','effect-slide-right','effect-flip','effect-soft-focus');
-      });
-      const photo=photos[i];
-      const effect=['effect-zoom-in','effect-slide-left','effect-zoom-out','effect-slide-right','effect-flip','effect-soft-focus','effect-square-reveal'][i%7];
-      photo.classList.add('stall-playing',effect);
-      await wait(photos.length===1?4200:3400);
+      card.querySelectorAll('.photo-card.stall-playing').forEach(el=>el.classList.remove('stall-playing','effect-book-page','stall-fade-out'));
+      const img=photo.querySelector('img');
+      if(img&&img.decode){try{await Promise.race([img.decode().catch(()=>{}),delay(700)]);}catch(e){}}
       if(!cardSequenceRunning)break;
-      photo.classList.add('stall-fade-out');
-      await wait(520);
-      photo.classList.remove('stall-fade-out','stall-playing',effect);
+      void photo.offsetWidth;photo.classList.add('stall-playing','effect-book-page');
+      await wait(photos.length===1?5000:4200);
     }
-    card.querySelectorAll('.photo-card.stall-playing').forEach(el=>el.classList.remove('stall-playing'));
+    card.querySelectorAll('.photo-card.stall-playing').forEach(el=>el.classList.remove('stall-playing','effect-book-page'));
     card.classList.remove('stall-sequence-active','food-sequence-active','stall-title-phase');
     if(!cardSequenceRunning)return;
     card.dataset.sequenceDone='1';cardSequenceRunning=false;
-    scrolling=true;previousTime=0;scrollBtn.textContent='Ⅱ '+(isBn()?'স্ক্রল থামান':'Pause Scroll');
-    rafId=requestAnimationFrame(scrollFrame);
+    if(!playbackPaused){scrolling=true;previousTime=0;updateScrollButton();rafId=requestAnimationFrame(scrollFrame);}
+  }
+  async function playFamilyPhotos(){
+    const section=document.getElementById('family');
+    if(familySequenceRunning||familySequenceDone||!section)return;
+    const photos=Array.from(section.querySelectorAll('#familyPhotos .photo-card')).filter(el=>el.querySelector('img'));
+    if(!photos.length){familySequenceDone=true;return;}
+    familySequenceRunning=true;scrolling=false;if(rafId)cancelAnimationFrame(rafId);rafId=0;previousTime=0;
+    const root=document.scrollingElement||document.documentElement;root.scrollTop+=section.getBoundingClientRect().top-10;
+    section.classList.add('family-sequence-active','family-title-phase');
+    await wait(2200);section.classList.remove('family-title-phase');
+    for(const photo of photos){
+      if(!familySequenceRunning)break;
+      section.querySelectorAll('.photo-card.stall-playing').forEach(el=>el.classList.remove('stall-playing','effect-book-page'));
+      void photo.offsetWidth;photo.classList.add('stall-playing','effect-book-page');
+      await wait(photos.length===1?5000:4200);
+    }
+    section.querySelectorAll('.photo-card.stall-playing').forEach(el=>el.classList.remove('stall-playing','effect-book-page'));
+    section.classList.remove('family-sequence-active','family-title-phase');
+    if(!familySequenceRunning)return;
+    familySequenceRunning=false;familySequenceDone=true;
+    await showQPopup(2000);
+    if(playbackPaused)return;
+    scrolling=true;previousTime=0;updateScrollButton();rafId=requestAnimationFrame(scrollFrame);
   }
   function resetSequencesForUpwardReview(){
-    momentsSequenceDone=false;
+    momentsSequenceDone=false;familySequenceDone=false;
     document.querySelectorAll('.stall-card,.food-card').forEach(card=>{delete card.dataset.sequenceDone;});
   }
   function scrollFrame(now){
@@ -1055,11 +1080,12 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
     const moments=document.getElementById('moments');
     // Special Moments has no visitor-facing Auto Play button. Its five title/photo
     // stories are presented automatically when the normal page scroll reaches it.
-    if(moments && !momentsSequenceDone && !momentsSequenceRunning && moments.getBoundingClientRect().top<=18 && moments.getBoundingClientRect().bottom>80){
-      playAllMomentPhotos();return;
-    }
+    if(playbackPaused)return;
+    if(moments && !momentsSequenceDone && !momentsSequenceRunning && moments.getBoundingClientRect().top<=18 && moments.getBoundingClientRect().bottom>80){playAllMomentPhotos();return;}
     const nextCard=Array.from(document.querySelectorAll('#stallList .stall-card,#foodList .food-card')).find(card=>card.dataset.sequenceDone!=='1'&&card.querySelector('.photo-card img')&&card.getBoundingClientRect().top>=-18&&card.getBoundingClientRect().top<=18);
     if(nextCard&&!cardSequenceRunning){playCardPhotos(nextCard);return;}
+    const family=document.getElementById('family');
+    if(family&&!familySequenceDone&&!familySequenceRunning&&family.getBoundingClientRect().top<=18&&family.getBoundingClientRect().bottom>80){playFamilyPhotos();return;}
 
     if(!previousTime)previousTime=now;
     const elapsed=Math.min((now-previousTime)/1000,.05);previousTime=now;
@@ -1069,62 +1095,43 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
     rafId=requestAnimationFrame(scrollFrame);
   }
   function startAutoScroll(){
-    if(scrolling||momentsSequenceRunning||cardSequenceRunning)return;if(startTimer){clearTimeout(startTimer);startTimer=0;}
+    if(momentsSequenceRunning||cardSequenceRunning||familySequenceRunning){playbackPaused=false;updateScrollButton();return;}
+    if(scrolling&&!playbackPaused)return;
+    if(startTimer){clearTimeout(startTimer);startTimer=0;}
     const root=document.scrollingElement||document.documentElement;
-    if(root.scrollTop>=root.scrollHeight-window.innerHeight-2){root.scrollTop=0;momentsSequenceDone=false;}
-    scrolling=true;previousTime=0;scrollBtn.textContent='Ⅱ '+(isBn()?'স্ক্রল থামান':'Pause Scroll');
-    rafId=requestAnimationFrame(scrollFrame);
+    if(root.scrollTop>=root.scrollHeight-window.innerHeight-2){root.scrollTop=0;momentsSequenceDone=false;familySequenceDone=false;document.querySelectorAll('.stall-card,.food-card').forEach(card=>delete card.dataset.sequenceDone);}
+    playbackPaused=false;scrolling=true;previousTime=0;updateScrollButton();rafId=requestAnimationFrame(scrollFrame);
   }
-  scrollBtn.addEventListener('click',()=>{if(scrolling||startTimer||momentsSequenceRunning||cardSequenceRunning)stopAutoScroll();else startAutoScroll();});
-  // Pause only for deliberate manual wheel/drag scrolling, never for ordinary taps.
-  window.addEventListener('wheel',e=>{if(e.deltaY<0)resetSequencesForUpwardReview();if(scrolling||momentsSequenceRunning||cardSequenceRunning)stopAutoScroll();scheduleAutoResume();},{passive:true});
+  scrollBtn.addEventListener('click',()=>{if(!playbackPaused&&(scrolling||momentsSequenceRunning||cardSequenceRunning||familySequenceRunning||startTimer))pausePlayback();else resumePlayback();});
+  // Wheel gestures and actual finger movement pause; a tap never affects playback.
+  window.addEventListener('wheel',e=>{if(e.deltaY<0)resetSequencesForUpwardReview();pausePlayback();scheduleAutoResume();},{passive:true});
   let touchMoved=false,touchOnControl=false;
   window.addEventListener('touchstart',e=>{
-    touchMoved=false;
-    const target=e.target;
+    touchMoved=false;const target=e.target;
     touchOnControl=!!(target&&target.closest&&target.closest('#pageScrollControl,#floatingMusic,#visitorLangDock,#visitorSocialDock,button,a,input,label,#photoLightbox'));
     touchStartY=e.touches&&e.touches.length?e.touches[0].clientY:0;lastTouchY=touchStartY;
   },{passive:true});
   window.addEventListener('touchmove',e=>{
     if(touchOnControl||!e.touches||!e.touches.length)return;
     const y=e.touches[0].clientY;
-    if(Math.abs(y-touchStartY)>18){
-      touchMoved=true;
-      if(y>lastTouchY)resetSequencesForUpwardReview();
-      if(scrolling||momentsSequenceRunning||cardSequenceRunning)stopAutoScroll();
-      touchStartY=y;lastTouchY=y;
-    }
+    if(Math.abs(y-touchStartY)>18){touchMoved=true;if(y>lastTouchY)resetSequencesForUpwardReview();pausePlayback();touchStartY=y;lastTouchY=y;}
   },{passive:true});
-  window.addEventListener('touchend',()=>{
-    // A tap (including a tap on Play/Pause) never schedules a scroll restart.
-    if(touchMoved&&!touchOnControl)scheduleAutoResume();
-    touchMoved=false;touchOnControl=false;
-  },{passive:true});
+  window.addEventListener('touchend',()=>{if(touchMoved&&!touchOnControl)scheduleAutoResume();touchMoved=false;touchOnControl=false;},{passive:true});
   window.addEventListener('touchcancel',()=>{touchMoved=false;touchOnControl=false;},{passive:true});
   window.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','PageDown','PageUp',' '].includes(e.key)&&!e.target.matches('input,textarea,button')){if(e.key==='ArrowUp'||e.key==='PageUp')resetSequencesForUpwardReview();if(scrolling||momentsSequenceRunning||cardSequenceRunning)stopAutoScroll();scheduleAutoResume();}});
 
-  let qPopupTimers=[],qPopupHideTimer=0,qPopupCount=0;
-  function showQPopup(){
+  async function showQPopup(duration=1500){
     const q=document.getElementById('presentedByQ');
-    if(!q||!document.body.classList.contains('experience-started')||qPopupCount>=3)return;
-    qPopupCount++;
-    q.classList.remove('q-pop-hide','q-pop-show');
-    void q.offsetWidth;
-    q.classList.add('q-pop-show');
-    if(qPopupHideTimer)clearTimeout(qPopupHideTimer);
-    qPopupHideTimer=setTimeout(()=>{
-      q.classList.remove('q-pop-show');q.classList.add('q-pop-hide');
-      setTimeout(()=>q.classList.remove('q-pop-hide'),750);
-    },4200);
-  }
-  function scheduleQPopup(){
-    qPopupTimers.forEach(clearTimeout);qPopupTimers=[];qPopupCount=0;
-    // Three deliberate, advertisement-like interstitials during the celebration.
-    [14000,76000,138000].forEach(delay=>qPopupTimers.push(setTimeout(showQPopup,delay)));
+    if(!q||!document.body.classList.contains('experience-started'))return;
+    q.classList.remove('q-pop-hide','q-pop-show');void q.offsetWidth;q.classList.add('q-pop-show');
+    await wait(duration);
+    q.classList.remove('q-pop-show');q.classList.add('q-pop-hide');
+    await delay(680);q.classList.remove('q-pop-hide');
   }
   function startCelebration(){
     const root=document.scrollingElement||document.documentElement;root.scrollTop=0;
-    momentsSequenceDone=false;resetSequencesForUpwardReview();
+    if(new URLSearchParams(location.search).get('source')==='qr'&&lang!=='bn')setLang('bn');
+    momentsSequenceDone=false;familySequenceDone=false;resetSequencesForUpwardReview();
     const cover=document.getElementById('welcomeCover');
     const opening=document.getElementById('openingPortraitOverlay');
     const openingImg=opening?opening.querySelector('img'):null;
@@ -1153,8 +1160,8 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
     document.body.classList.add('experience-started');keepScreenAwake();scheduleQPopup();
     if(audio&&audio.src&&audio.paused)audio.play().then(updateMusicButton).catch(updateMusicButton);
     // Special Moments has no separate play button; the sequence starts automatically when normal auto-scroll reaches that section.
-    momentsSequenceDone=false;stopAutoScroll();if(startTimer)clearTimeout(startTimer);
-    startTimer=setTimeout(()=>{startTimer=0;startAutoScroll();},3100);
+    momentsSequenceDone=false;familySequenceDone=false;stopAutoScroll();playbackPaused=false;if(startTimer)clearTimeout(startTimer);
+    startTimer=setTimeout(async()=>{startTimer=0;await showQPopup(1500);startAutoScroll();},3100);
   }
   window.beginWedding=startCelebration;window.startExperience=startCelebration;
   let languageRestartTimer=0;
@@ -1386,3 +1393,26 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
 </style>
 
 </body></html>
+
+<style id="final-unified-book-turn-and-opening-caption">
+#openingPortraitOverlay{overflow:hidden!important;flex-direction:column!important;gap:0!important}
+#openingPortraitOverlay img{animation:openingPhotoBloom 2.8s cubic-bezier(.2,.7,.2,1) both!important}
+.opening-portrait-caption{position:absolute;left:0;right:0;bottom:calc(7vh + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 14px 22px;text-align:center;background:linear-gradient(transparent,rgba(12,5,9,.82) 28%,rgba(12,5,9,.94));color:#fff0d2;text-shadow:0 2px 12px #000;pointer-events:none}
+.opening-portrait-caption strong{font-family:'Noto Sans Bengali','Playfair Display',serif;font-size:clamp(28px,8vw,48px);color:#f2d28c;letter-spacing:.4px}
+.opening-portrait-caption span{font-size:clamp(14px,4vw,20px);line-height:1.5;color:#fff5e4}
+/* One and the same slow left-to-right book-page turn for every photo group. */
+@keyframes weddingBookPageTurn{0%{opacity:.25;transform:perspective(1500px) rotateY(-100deg);transform-origin:left center;filter:brightness(.55)}42%{opacity:1;transform:perspective(1500px) rotateY(12deg);transform-origin:left center;filter:brightness(1.08)}72%{transform:perspective(1500px) rotateY(-3deg);transform-origin:left center}100%{opacity:1;transform:perspective(1500px) rotateY(0);transform-origin:left center;filter:none}}
+#moments .photo-card.moment-playing.effect-book-page,.stall-sequence-active .photo-card.stall-playing.effect-book-page,.food-sequence-active .photo-card.stall-playing.effect-book-page,.family-sequence-active .photo-card.stall-playing.effect-book-page{animation:weddingBookPageTurn 1.45s cubic-bezier(.22,.72,.18,1) both!important;transform-origin:left center!important;transform-style:preserve-3d!important;backface-visibility:hidden!important;will-change:transform,opacity,filter!important}
+.photo-card .photo-caption{display:none}
+#moments.moments-sequence-active.moment-photo-phase .slide.active .photo-card.moment-playing .photo-caption,.stall-sequence-active .photo-card.stall-playing .photo-caption,.food-sequence-active .photo-card.stall-playing .photo-caption,.family-sequence-active .photo-card.stall-playing .photo-caption{display:block!important;position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;transform:translateX(-50%)!important;z-index:10070!important;width:min(76vw,620px)!important;max-width:calc(100vw - 120px)!important;max-height:20dvh!important;overflow:auto!important;box-sizing:border-box!important;padding:10px 13px!important;border:1px solid #e7c27a!important;border-radius:16px!important;background:linear-gradient(135deg,rgba(35,12,20,.97),rgba(12,7,10,.97))!important;color:#fff0d2!important;text-align:center!important;font-size:clamp(12px,3.4vw,16px)!important;font-weight:700!important;line-height:1.45!important;white-space:normal!important;overflow-wrap:anywhere!important;box-shadow:0 5px 24px #000b!important}
+.stall-sequence-active,.food-sequence-active,.family-sequence-active{position:relative!important}
+.stall-sequence-active.stall-title-phase,.food-sequence-active.stall-title-phase,.family-sequence-active.family-title-phase{min-height:68vh!important;display:flex!important;flex-direction:column!important;justify-content:center!important;text-align:center!important}
+.stall-sequence-active.stall-title-phase .photo-grid,.food-sequence-active.stall-title-phase .photo-grid,.family-sequence-active.family-title-phase #familyPhotos{display:none!important}
+.stall-sequence-active:not(.stall-title-phase) .photo-grid,.food-sequence-active:not(.stall-title-phase) .photo-grid,.family-sequence-active:not(.family-title-phase) #familyPhotos{display:block!important;min-height:70vh!important}
+.stall-sequence-active .photo-card.stall-playing,.food-sequence-active .photo-card.stall-playing,.family-sequence-active .photo-card.stall-playing{display:grid!important;position:relative!important;width:100%!important;height:70vh!important;min-height:60vh!important;max-height:78vh!important;margin:0 auto!important;border-radius:12px!important;overflow:hidden!important}
+.stall-sequence-active .photo-card.stall-playing img,.food-sequence-active .photo-card.stall-playing img,.family-sequence-active .photo-card.stall-playing img{width:100%!important;height:100%!important;max-height:none!important;min-height:0!important;object-fit:contain!important;background:#080609!important}
+.stall-sequence-active .photo-card:not(.stall-playing),.food-sequence-active .photo-card:not(.stall-playing),.family-sequence-active .photo-card:not(.stall-playing){display:none!important}
+#pageScrollControl{touch-action:manipulation!important;pointer-events:auto!important;z-index:10100!important}
+@media(max-width:620px){.opening-portrait-caption{bottom:calc(5vh + env(safe-area-inset-bottom,0px));padding:14px 12px 18px}.opening-portrait-caption strong{font-size:clamp(26px,8vw,38px)}.opening-portrait-caption span{font-size:14px}.stall-sequence-active .photo-card.stall-playing,.food-sequence-active .photo-card.stall-playing,.family-sequence-active .photo-card.stall-playing{height:68dvh!important;min-height:58dvh!important}.stall-sequence-active .photo-card.stall-playing .photo-caption,.food-sequence-active .photo-card.stall-playing .photo-caption,.family-sequence-active .photo-card.stall-playing .photo-caption{width:min(72vw,420px)!important;max-width:calc(100vw - 116px)!important;font-size:12px!important}}
+@media(prefers-reduced-motion:reduce){#moments .photo-card.moment-playing.effect-book-page,.stall-sequence-active .photo-card.stall-playing.effect-book-page,.food-sequence-active .photo-card.stall-playing.effect-book-page,.family-sequence-active .photo-card.stall-playing.effect-book-page{animation-duration:.01ms!important}}
+</style>
