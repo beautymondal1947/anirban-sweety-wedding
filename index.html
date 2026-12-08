@@ -1120,8 +1120,35 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
     playbackPaused=false;scrolling=true;previousTime=0;updateScrollButton();rafId=requestAnimationFrame(scrollFrame);
   }
   scrollBtn.addEventListener('click',()=>{if(!playbackPaused&&(scrolling||momentsSequenceRunning||cardSequenceRunning||familySequenceRunning||startTimer))pausePlayback();else resumePlayback();});
-  // Wheel gestures and actual finger movement pause; a tap never affects playback.
+  // Manual scrolling pauses only automatic scrolling; music/video continue.
   window.addEventListener('wheel',e=>{if(e.deltaY<0)resetSequencesForUpwardReview();pausePlayback();scheduleAutoResume();},{passive:true});
+  let screenTapTimer=0,lastScreenTap=0;
+  function isPlaybackControl(target){return !!(target&&target.closest&&target.closest('#pageScrollControl,#floatingMusic,#visitorLangDock,#visitorSocialDock,button,a,input,label,select,textarea,#photoLightbox'));}
+  async function resumeMediaFromScreenTap(){
+    if(audio&&audio.src&&audio.paused){try{await audio.play();}catch(err){console.info('Audio resume requires a user gesture',err);}}
+    document.querySelectorAll('video').forEach(video=>{if(video.paused){const result=video.play();if(result&&result.catch)result.catch(()=>{});}});
+    resumePlayback();updateMusicButton();
+  }
+  function pauseMediaFromScreenTap(){
+    pausePlayback();
+    if(audio&&!audio.paused)audio.pause();
+    document.querySelectorAll('video').forEach(video=>{if(!video.paused)video.pause();});
+    updateMusicButton();
+  }
+  // One tap on the page pauses scroll + media. A quick second tap resumes them.
+  // Dedicated Music and Scroll buttons retain their independent controls.
+  document.addEventListener('click',e=>{
+    if(isPlaybackControl(e.target)||!document.body.classList.contains('experience-started'))return;
+    const now=Date.now();
+    if(now-lastScreenTap<360){
+      lastScreenTap=0;if(screenTapTimer){clearTimeout(screenTapTimer);screenTapTimer=0;}
+      resumeMediaFromScreenTap();
+    }else{
+      lastScreenTap=now;
+      if(screenTapTimer)clearTimeout(screenTapTimer);
+      screenTapTimer=setTimeout(()=>{screenTapTimer=0;lastScreenTap=0;pauseMediaFromScreenTap();},360);
+    }
+  },true);
   let touchMoved=false,touchOnControl=false;
   window.addEventListener('touchstart',e=>{
     touchMoved=false;const target=e.target;
