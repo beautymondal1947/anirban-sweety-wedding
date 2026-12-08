@@ -1128,40 +1128,56 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
     q.classList.remove('q-pop-show');q.classList.add('q-pop-hide');
     await delay(680);q.classList.remove('q-pop-hide');
   }
-  function startCelebration(){
-    const root=document.scrollingElement||document.documentElement;root.scrollTop=0;
+  async function startCelebration(){
+    // Start audio immediately inside the actual Start-button click gesture.
+    // Do not await anything before calling play(), otherwise mobile Chrome may block it.
+    if(audio && audio.src){
+      audio.muted=false;
+      const musicStart=audio.play();
+      if(musicStart && typeof musicStart.then==='function')musicStart.then(updateMusicButton).catch(err=>{
+        console.warn('Wedding music could not start:',err);
+        updateMusicButton();
+        if(typeof toast==='function')toast('গান চালু হয়নি। গানটি Admin থেকে যোগ করা আছে কি না দেখুন।');
+      });
+    }
+    const root=document.scrollingElement||document.documentElement;
+    root.scrollTop=0;
     if(new URLSearchParams(location.search).get('source')==='qr'&&lang!=='bn')setLang('bn');
     momentsSequenceDone=false;familySequenceDone=false;resetSequencesForUpwardReview();
+    if(startTimer){clearTimeout(startTimer);startTimer=0;}
+    if(manualResumeTimer){clearTimeout(manualResumeTimer);manualResumeTimer=0;}
+    stopAutoScroll();playbackPaused=false;
     const cover=document.getElementById('welcomeCover');
     const opening=document.getElementById('openingPortraitOverlay');
     const openingImg=opening?opening.querySelector('img'):null;
     const coverImg=document.getElementById('coverPhotoDisplay');
     const openingSrc=(data&&data.coverPhoto)?data.coverPhoto:(coverImg&&coverImg.src?coverImg.src:'');
+    document.body.classList.add('experience-started');
+    keepScreenAwake();
+
+    // Required opening order: THE Q -> growing/fading couple portrait -> auto-scroll.
+    await showQPopup(1500);
     if(opening&&openingImg&&openingSrc){
-      // Decode first: Safari may otherwise show a blank/late image during the transition.
       openingImg.onload=null;openingImg.onerror=null;
       openingImg.src=openingSrc;
-      const revealOpening=()=>{
-        if(cover){cover.classList.add('cover-leaving');cover.style.display='none';}
-        opening.classList.remove('leaving');opening.classList.add('show');
-        opening.setAttribute('aria-hidden','false');
-        setTimeout(()=>{opening.classList.add('leaving');setTimeout(()=>{opening.classList.remove('show','leaving');opening.setAttribute('aria-hidden','true');},750);},3000);
-      };
-      if(openingImg.complete&&openingImg.naturalWidth>0){revealOpening();}
-      else{
-        let settled=false;
-        const finish=()=>{if(settled)return;settled=true;revealOpening();};
-        openingImg.onload=finish;
-        openingImg.onerror=()=>{if(settled)return;settled=true;if(cover){cover.classList.add('cover-leaving');cover.style.display='none';}};
-        // decode() helps Safari; onload remains the compatibility fallback.
-        if(openingImg.decode)openingImg.decode().then(finish).catch(()=>{});
+      let ready=false;
+      if(openingImg.decode){try{await Promise.race([openingImg.decode().catch(()=>{}),delay(1200)]);ready=openingImg.complete&&openingImg.naturalWidth>0;}catch(e){}}
+      if(!ready && !openingImg.complete){
+        await Promise.race([new Promise(resolve=>{openingImg.onload=resolve;openingImg.onerror=resolve;}),delay(1200)]);
       }
-    }else if(cover){cover.classList.add('cover-leaving');cover.style.display='none';}
-    document.body.classList.add('experience-started');keepScreenAwake();scheduleQPopup();
-    if(audio&&audio.src&&audio.paused)audio.play().then(updateMusicButton).catch(updateMusicButton);
-    // Special Moments has no separate play button; the sequence starts automatically when normal auto-scroll reaches that section.
-    momentsSequenceDone=false;familySequenceDone=false;stopAutoScroll();playbackPaused=false;if(startTimer)clearTimeout(startTimer);
-    startTimer=setTimeout(async()=>{startTimer=0;await showQPopup(1500);startAutoScroll();},3100);
+      if(cover){cover.classList.add('cover-leaving');cover.style.display='none';}
+      opening.classList.remove('leaving');opening.classList.add('show');
+      opening.setAttribute('aria-hidden','false');
+      await delay(3000);
+      opening.classList.add('leaving');
+      await delay(750);
+      opening.classList.remove('show','leaving');
+      opening.setAttribute('aria-hidden','true');
+    }else if(cover){
+      cover.classList.add('cover-leaving');cover.style.display='none';
+    }
+    playbackPaused=false;
+    startAutoScroll();
   }
   window.beginWedding=startCelebration;window.startExperience=startCelebration;
   let languageRestartTimer=0;
@@ -1415,4 +1431,19 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
 #pageScrollControl{touch-action:manipulation!important;pointer-events:auto!important;z-index:10100!important}
 @media(max-width:620px){.opening-portrait-caption{bottom:calc(5vh + env(safe-area-inset-bottom,0px));padding:14px 12px 18px}.opening-portrait-caption strong{font-size:clamp(26px,8vw,38px)}.opening-portrait-caption span{font-size:14px}.stall-sequence-active .photo-card.stall-playing,.food-sequence-active .photo-card.stall-playing,.family-sequence-active .photo-card.stall-playing{height:68dvh!important;min-height:58dvh!important}.stall-sequence-active .photo-card.stall-playing .photo-caption,.food-sequence-active .photo-card.stall-playing .photo-caption,.family-sequence-active .photo-card.stall-playing .photo-caption{width:min(72vw,420px)!important;max-width:calc(100vw - 116px)!important;font-size:12px!important}}
 @media(prefers-reduced-motion:reduce){#moments .photo-card.moment-playing.effect-book-page,.stall-sequence-active .photo-card.stall-playing.effect-book-page,.food-sequence-active .photo-card.stall-playing.effect-book-page,.family-sequence-active .photo-card.stall-playing.effect-book-page{animation-duration:.01ms!important}}
+</style>
+
+<style id="final-slower-real-book-page-turn">
+/* Slow, visible page-turn for each photo; override reduced-motion shortcuts for this requested presentation. */
+#moments .photo-card.moment-playing.effect-book-page,
+.stall-sequence-active .photo-card.stall-playing.effect-book-page,
+.food-sequence-active .photo-card.stall-playing.effect-book-page,
+.family-sequence-active .photo-card.stall-playing.effect-book-page{
+  animation:weddingBookPageTurn 2.55s cubic-bezier(.42,.02,.22,1) both!important;
+  transform-origin:left center!important;transform-style:preserve-3d!important;
+  backface-visibility:hidden!important;will-change:transform,opacity,filter!important;
+}
+#moments .photo-card.moment-playing.effect-book-page::after{
+  animation:bookPageSheen 2.55s ease-out both!important;
+}
 </style>
