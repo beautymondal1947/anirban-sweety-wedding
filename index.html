@@ -1123,7 +1123,10 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
   // Manual scrolling pauses only automatic scrolling; music/video continue.
   window.addEventListener('wheel',e=>{if(e.deltaY<0)resetSequencesForUpwardReview();pausePlayback();scheduleAutoResume();},{passive:true});
   let screenTapTimer=0,lastScreenTap=0;
-  function isPlaybackControl(target){return !!(target&&target.closest&&target.closest('#pageScrollControl,#floatingMusic,#visitorLangDock,#visitorSocialDock,button,a,input,label,select,textarea,#photoLightbox,.photo-card img'));}
+  // Only the two dedicated playback buttons are excluded from the page tap gesture.
+  // Photo thumbnails and the opened lightbox image remain part of the screen gesture,
+  // so one tap pauses media/scroll and a second tap resumes without cancelling gallery navigation.
+  function isPlaybackControl(target){return !!(target&&target.closest&&target.closest('#pageScrollControl,#floatingMusic,button,input,select,textarea,label,a'));}
   async function resumeMediaFromScreenTap(){
     if(audio&&audio.src&&audio.paused){try{await audio.play();}catch(err){console.info('Audio resume requires a user gesture',err);}}
     document.querySelectorAll('video').forEach(video=>{if(video.paused){const result=video.play();if(result&&result.catch)result.catch(()=>{});}});
@@ -1140,19 +1143,21 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
   document.addEventListener('click',e=>{
     if(isPlaybackControl(e.target)||!document.body.classList.contains('experience-started'))return;
     const now=Date.now();
-    if(now-lastScreenTap<360){
+    if(now-lastScreenTap<450){
       lastScreenTap=0;if(screenTapTimer){clearTimeout(screenTapTimer);screenTapTimer=0;}
       resumeMediaFromScreenTap();
     }else{
       lastScreenTap=now;
       if(screenTapTimer)clearTimeout(screenTapTimer);
-      screenTapTimer=setTimeout(()=>{screenTapTimer=0;lastScreenTap=0;pauseMediaFromScreenTap();},360);
+      screenTapTimer=setTimeout(()=>{screenTapTimer=0;lastScreenTap=0;pauseMediaFromScreenTap();},450);
     }
   },true);
   let touchMoved=false,touchOnControl=false;
   window.addEventListener('touchstart',e=>{
     touchMoved=false;const target=e.target;
-    touchOnControl=!!(target&&target.closest&&target.closest('#pageScrollControl,#floatingMusic,#visitorLangDock,#visitorSocialDock,button,a,input,label,#photoLightbox,.photo-card img'));
+    // Do not classify photos/lightbox as controls: vertical finger movement over them
+    // must still be allowed to scroll the page normally.
+    touchOnControl=!!(target&&target.closest&&target.closest('#pageScrollControl,#floatingMusic,button,a,input,label,select,textarea'));
     touchStartY=e.touches&&e.touches.length?e.touches[0].clientY:0;lastTouchY=touchStartY;
   },{passive:true});
   window.addEventListener('touchmove',e=>{
