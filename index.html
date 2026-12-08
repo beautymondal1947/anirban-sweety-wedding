@@ -373,6 +373,18 @@ body .music-box{display:none!important}
 }
 
 </style>
+<style>
+
+/* Public QR scan counter */
+.qr-counter{display:flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid #e7c27a;border-radius:24px;background:linear-gradient(135deg,#4b1723,#210e15);color:#ffe8bd;box-shadow:0 3px 14px #0006;white-space:nowrap}
+.qr-counter-label{font-size:11px;font-weight:700;letter-spacing:.4px}
+.qr-counter strong{min-width:24px;text-align:center;color:#26150c;background:linear-gradient(135deg,#f5dfa8,#c28b42);border-radius:18px;padding:3px 8px;font-size:13px}
+@media(max-width:620px){.topbar{gap:5px;padding:8px 7px}.brand{font-size:11px}.qr-counter{gap:4px;padding:5px 7px}.qr-counter-label{font-size:9px}.qr-counter strong{font-size:11px;padding:2px 6px;min-width:20px}.top-actions{gap:4px}.top-actions .pill{padding:6px 7px;font-size:9px}}
+/* iPhone Safari: stable full-screen opening photo sizing */
+#openingPortraitOverlay{height:100vh;height:100svh;height:100dvh;min-height:-webkit-fill-available; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box;-webkit-transform:translateZ(0);transform:translateZ(0)}
+#openingPortraitOverlay img{display:block;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;object-position:center;-webkit-transform:translateZ(0);backface-visibility:hidden}
+
+</style>
 </head>
 <body>
 <div id="celebrationFX" aria-hidden="true"><div class="dj-beam one"></div><div class="dj-beam two"></div><div class="dj-beam three"></div></div>
@@ -404,6 +416,10 @@ body .music-box{display:none!important}
 
 <header class="topbar">
   <div class="brand">ANIRBAN ♥ SWEETY</div>
+  <div id="qrScanCounter" class="qr-counter" aria-live="polite">
+    <span class="qr-counter-label" data-bn="QR স্ক্যান" data-en="QR SCANS">QR স্ক্যান</span>
+    <strong id="qrScanCount">0</strong>
+  </div>
   <div class="top-actions">
     <button class="pill active" id="bnBtn" onclick="setLang('bn')">বাংলা</button>
     <button class="pill" id="enBtn" onclick="setLang('en')">ENGLISH</button>
@@ -641,6 +657,7 @@ function setLang(l){
  document.documentElement.lang=lang;
  document.getElementById("bnBtn").classList.toggle("active",lang==="bn");
  document.getElementById("enBtn").classList.toggle("active",lang==="en");
+ const qrLabel=document.querySelector(".qr-counter-label");if(qrLabel)qrLabel.textContent=lang==="bn"?"QR স্ক্যান":"QR SCANS";
  document.getElementById("coverBnBtn").classList.toggle("active",lang==="bn");
  document.getElementById("coverEnBtn").classList.toggle("active",lang==="en");
  render();
@@ -1064,12 +1081,26 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
     const openingImg=opening?opening.querySelector('img'):null;
     const coverImg=document.getElementById('coverPhotoDisplay');
     const openingSrc=(data&&data.coverPhoto)?data.coverPhoto:(coverImg&&coverImg.src?coverImg.src:'');
-    if(cover){cover.classList.add('cover-leaving');cover.style.display='none';}
     if(opening&&openingImg&&openingSrc){
-      openingImg.src=openingSrc;opening.classList.remove('leaving');opening.classList.add('show');
-      opening.setAttribute('aria-hidden','false');
-      setTimeout(()=>{opening.classList.add('leaving');setTimeout(()=>{opening.classList.remove('show','leaving');opening.setAttribute('aria-hidden','true');},750);},2600);
-    }
+      // Decode first: Safari may otherwise show a blank/late image during the transition.
+      openingImg.onload=null;openingImg.onerror=null;
+      openingImg.src=openingSrc;
+      const revealOpening=()=>{
+        if(cover){cover.classList.add('cover-leaving');cover.style.display='none';}
+        opening.classList.remove('leaving');opening.classList.add('show');
+        opening.setAttribute('aria-hidden','false');
+        setTimeout(()=>{opening.classList.add('leaving');setTimeout(()=>{opening.classList.remove('show','leaving');opening.setAttribute('aria-hidden','true');},750);},3000);
+      };
+      if(openingImg.complete&&openingImg.naturalWidth>0){revealOpening();}
+      else{
+        let settled=false;
+        const finish=()=>{if(settled)return;settled=true;revealOpening();};
+        openingImg.onload=finish;
+        openingImg.onerror=()=>{if(settled)return;settled=true;if(cover){cover.classList.add('cover-leaving');cover.style.display='none';}};
+        // decode() helps Safari; onload remains the compatibility fallback.
+        if(openingImg.decode)openingImg.decode().then(finish).catch(()=>{});
+      }
+    }else if(cover){cover.classList.add('cover-leaving');cover.style.display='none';}
     document.body.classList.add('experience-started');keepScreenAwake();
     if(audio&&audio.src&&audio.paused)audio.play().then(updateMusicButton).catch(updateMusicButton);
     if(typeof autoOn!=='undefined'&&!autoOn){autoOn=true;if(typeof startAuto==='function')startAuto();if(typeof render==='function')render();}
@@ -1104,6 +1135,42 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
   document.addEventListener('keydown',e=>{if(!modal.classList.contains('open'))return;if(e.key==='Escape')modal.classList.remove('open');if(e.key==='ArrowLeft')showPhoto(galleryIndex-1);if(e.key==='ArrowRight')showPhoto(galleryIndex+1);});
   let swipeX=0;modal.addEventListener('touchstart',e=>{swipeX=e.changedTouches[0].screenX;},{passive:true});modal.addEventListener('touchend',e=>{const dx=e.changedTouches[0].screenX-swipeX;if(Math.abs(dx)>45)showPhoto(galleryIndex+(dx<0?1:-1));},{passive:true});
   updateMusicButton();
+})();
+</script>
+
+
+<script>
+(function(){
+  "use strict";
+  const countEl=document.getElementById("qrScanCount");
+  const labelEl=document.querySelector(".qr-counter-label");
+  if(!countEl)return;
+  const docRef=()=>firebase.firestore().collection("publicStats").doc("qrScans");
+  function showCount(value){
+    const n=Number(value);
+    countEl.textContent=Number.isFinite(n)?n.toLocaleString("en-IN"):"0";
+  }
+  function showUnavailable(){
+    countEl.textContent="—";
+    countEl.title="Counter needs Firestore publicStats/qrScans read access";
+  }
+  function startCounter(){
+    if(typeof firebase==="undefined"||!firebase.apps||!firebase.apps.length||!firebase.firestore){showUnavailable();return;}
+    const ref=docRef();
+    ref.onSnapshot(snap=>showCount(snap.exists?(snap.data().count||0):0),err=>{console.warn("QR counter read:",err);showUnavailable();});
+    const params=new URLSearchParams(window.location.search);
+    if(params.get("source")==="qr"){
+      // Increment once for each page opening through the QR link.
+      firebase.firestore().runTransaction(async tx=>{
+        const snap=await tx.get(ref);
+        if(!snap.exists)tx.set(ref,{count:1});
+        else tx.update(ref,{count:firebase.firestore.FieldValue.increment(1)});
+      }).catch(err=>{console.error("QR counter increment:",err);countEl.title="QR count update failed: "+(err.code||err.message||"unknown");});
+      // Keep the QR attribution during this page load only; do not alter the shareable URL/history.
+    }
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",startCounter,{once:true});
+  else startCounter();
 })();
 </script>
 
