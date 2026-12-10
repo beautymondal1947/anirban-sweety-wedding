@@ -111,7 +111,11 @@ body.dj-active #celebrationFX{opacity:1}
 #celebrationParticles{position:fixed;inset:0;z-index:17;pointer-events:none;overflow:hidden}
 .party-particle{position:absolute;top:-8vh;left:var(--x);font-size:var(--size);opacity:0;animation:petalFall var(--duration) linear var(--delay) infinite;filter:drop-shadow(0 0 5px #e9bd70)}
 @keyframes petalFall{0%{transform:translate3d(0,-5vh,0) rotate(0);opacity:0}10%{opacity:.65}90%{opacity:.5}100%{transform:translate3d(var(--drift),110vh,0) rotate(360deg);opacity:0}}
-#floatingMusic,#pageScrollControl{position:fixed;z-index:10001;box-shadow:0 5px 22px #0008;font-weight:700}
+#floatingMusic,#pageScrollControl,#weddingBackControl{position:fixed;z-index:10001;box-shadow:0 5px 22px #0008;font-weight:700}
+#weddingBackControl{z-index:10031;left:calc(env(safe-area-inset-left,0px) + 12px);top:calc(env(safe-area-inset-top,0px) + 12px);border:1px solid #e7c27a;border-radius:24px;padding:9px 14px;background:linear-gradient(135deg,#f3d99c,#bd8740);color:#25150d;cursor:pointer;font-size:12px;display:none;align-items:center;gap:6px}
+body.experience-started #weddingBackControl{display:inline-flex}
+#weddingBackControl:active{transform:scale(.97)}
+@media(max-width:620px){#weddingBackControl{left:calc(env(safe-area-inset-left,0px) + 8px);top:calc(env(safe-area-inset-top,0px) + 8px);padding:8px 11px;font-size:11px}}
 #floatingMusic{right:14px;bottom:78px;border:1px solid #f4d38d;border-radius:50%;width:52px;height:52px;background:linear-gradient(135deg,#f4dda8,#b87b35);color:#25150d;font-size:20px}
 #floatingMusic.playing{animation:musicPulse 1.8s ease-in-out infinite}
 @keyframes musicPulse{50%{box-shadow:0 0 0 9px #e7c27a22,0 0 25px #e7c27a88}}
@@ -1136,6 +1140,7 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
 #pageScrollControl{right:14px;bottom:16px;border:1px solid #e7c27a;border-radius:30px;padding:10px 14px;background:linear-gradient(135deg,#f3d99c,#bd8740);color:#25150d;cursor:pointer;font-size:12px}
 @keyframes musicPulse{50%{box-shadow:0 0 0 8px #e7c27a22,0 0 24px #e7c27a88}}
 </style>
+<button id="weddingBackControl" type="button" aria-label="Go back to the previous section" title="Back"><span aria-hidden="true">←</span> <span id="weddingBackLabel">Back</span></button>
 <button id="floatingMusic" type="button" aria-label="Play or pause wedding music" title="Music">♫</button>
 <button id="pageScrollControl" type="button" aria-label="Pause or resume automatic page scrolling">▶ স্ক্রল চালান</button>
 <script>
@@ -1144,6 +1149,7 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
   const audio=document.getElementById('weddingAudio');
   const musicBtn=document.getElementById('floatingMusic');
   const scrollBtn=document.getElementById('pageScrollControl');
+  const backBtn=document.getElementById('weddingBackControl');
   let wakeLock=null, scrolling=false, playbackPaused=false, rafId=0, previousTime=0, startTimer=0, sequenceTimer=0;
   let gallery=[],galleryIndex=0,touchStartY=0, momentsSequenceRunning=false, momentsSequenceDone=false, cardSequenceRunning=false, familySequenceRunning=false, familySequenceDone=false, manualResumeTimer=0, lastTouchY=0;
   const SPEED=76; // slightly slower, still steady and readable
@@ -1236,6 +1242,8 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
   async function wait(ms){
     let remaining=ms;
     while(remaining>0){
+      // A Back action cancels the active sequence; release its wait immediately.
+      if(playbackPaused&&!momentsSequenceRunning&&!cardSequenceRunning&&!familySequenceRunning)return;
       await delay(100);
       if(!playbackPaused)remaining-=100;
     }
@@ -1357,6 +1365,57 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
     momentsSequenceDone=false;familySequenceDone=false;
     document.querySelectorAll('.stall-card,.food-card').forEach(card=>{delete card.dataset.sequenceDone;});
   }
+  // Back control: abort the current photo sequence, pause page motion,
+  // keep the music playing, and return to the preceding content section.
+  function goBackToPreviousSection(){
+    if(!document.body.classList.contains('experience-started'))return;
+    playbackPaused=true;scrolling=false;
+    if(rafId)cancelAnimationFrame(rafId);rafId=0;previousTime=0;
+    if(startTimer){clearTimeout(startTimer);startTimer=0;}
+    if(manualResumeTimer){clearTimeout(manualResumeTimer);manualResumeTimer=0;}
+    momentsSequenceRunning=false;cardSequenceRunning=false;familySequenceRunning=false;
+    const intro=document.getElementById('momentIntroDisplay');
+    if(intro){intro.classList.remove('show');const introImg=intro.querySelector('img');if(introImg)introImg.removeAttribute('src');}
+    document.querySelectorAll('#moments .photo-card.moment-playing').forEach(el=>
+      el.classList.remove('moment-playing','effect-book-page','effect-page-turn','effect-3d-flip','effect-mirror-flip','effect-cinematic-reveal'));
+    document.querySelectorAll('.stall-card,.food-card').forEach(card=>{
+      card.classList.remove('stall-sequence-active','food-sequence-active','stall-title-phase');
+      card.querySelectorAll('.photo-card.stall-playing').forEach(el=>el.classList.remove('stall-playing','effect-book-page','stall-fade-out'));
+    });
+    const moments=document.getElementById('moments');
+    if(moments)moments.classList.remove('moments-sequence-active','moment-title-phase','moment-photo-phase');
+    const family=document.getElementById('family');
+    if(family){
+      family.classList.remove('family-sequence-active','family-title-phase');
+      family.querySelectorAll('.photo-card.stall-playing').forEach(el=>el.classList.remove('stall-playing','effect-book-page'));
+    }
+    const lightbox=document.getElementById('photoLightbox');
+    if(lightbox)lightbox.classList.remove('open');
+
+    const root=document.scrollingElement||document.documentElement;
+    const sections=Array.from(document.querySelectorAll('.hero,.section,.footer'))
+      .filter(el=>el.getClientRects().length)
+      .sort((a,b)=>a.getBoundingClientRect().top+root.scrollTop-(b.getBoundingClientRect().top+root.scrollTop));
+    const currentY=root.scrollTop+Math.min(120,window.innerHeight*0.2);
+    let currentIndex=sections.findIndex(el=>{
+      const top=el.getBoundingClientRect().top+root.scrollTop;
+      const bottom=top+el.offsetHeight;
+      return currentY>=top-4&&currentY<bottom;
+    });
+    if(currentIndex<0){
+      currentIndex=sections.findIndex(el=>el.getBoundingClientRect().top>=-20);
+    }
+    const target=currentIndex>0?sections[currentIndex-1]:sections[0];
+    if(target){
+      const targetTop=target.getBoundingClientRect().top+root.scrollTop;
+      root.scrollTo({top:Math.max(0,targetTop-12),behavior:'smooth'});
+    }else{
+      root.scrollTo({top:0,behavior:'smooth'});
+    }
+    // Let any in-flight async sequence leave its wait loop, but keep playback paused.
+    updateScrollButton();
+  }
+  backBtn.addEventListener('click',goBackToPreviousSection);
   function scrollFrame(now){
     if(!scrolling)return;
     const root=document.scrollingElement||document.documentElement;
@@ -1391,7 +1450,7 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
   let touchMoved=false,touchOnControl=false;
   window.addEventListener('touchstart',e=>{
     touchMoved=false;const target=e.target;
-    touchOnControl=!!(target&&target.closest&&target.closest('#pageScrollControl,#floatingMusic,#visitorLangDock,#visitorSocialDock,button,a,input,label,#photoLightbox'));
+    touchOnControl=!!(target&&target.closest&&target.closest('#pageScrollControl,#floatingMusic,#weddingBackControl,#visitorLangDock,#visitorSocialDock,button,a,input,label,#photoLightbox'));
     touchStartY=e.touches&&e.touches.length?e.touches[0].clientY:0;lastTouchY=touchStartY;
   },{passive:true});
   window.addEventListener('touchmove',e=>{
