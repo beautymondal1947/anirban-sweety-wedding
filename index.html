@@ -267,6 +267,14 @@ body.dj-active .section-head h2{text-shadow:0 0 16px #e7c27a55}
 #moments.moments-sequence-active .slide.active .photo-card.moment-playing.effect-square-reveal{animation:weddingSquareReveal 1.15s ease-out both!important}
 #moments.moments-sequence-active .slide.active .photo-card.moment-playing.stall-fade-out{animation:weddingFadeOut .52s ease both!important}
 
+
+.admin-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.admin-photo-item{min-width:0;background:#120d0c;border:1px solid #8e6b3f66;border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:8px}
+.admin-photo-item img{width:100%;height:130px;object-fit:contain;background:#080606;border-radius:8px}
+.admin-photo-item .row-actions{display:flex;flex-wrap:wrap;gap:6px}
+.admin-photo-empty{justify-content:space-between;min-height:190px}
+.admin-photo-empty .admin-cover-placeholder{min-height:120px}
+@media(min-width:700px){.admin-photo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -530,11 +538,15 @@ body .music-box{display:none!important}
 </div>
 <div class="admin" id="admin">
  <div class="admin-wrap">
-  <div class="admin-head"><div><h2>MASTER EDIT PANEL</h2><div class="small" data-bn="এখান থেকে ওয়েবসাইটের লেখা, ছবি, স্টল ও খাবার পরিবর্তন করুন।" data-en="Edit all text, photos, stalls and food items here.">এখান থেকে ওয়েবসাইটের লেখা, ছবি, স্টল ও খাবার পরিবর্তন করুন।</div></div><button class="btn" onclick="closeAdmin()">✕ Close</button></div>
+  <div class="admin-head"><div><h2>MASTER EDIT PANEL</h2><div class="small" data-bn="এখান থেকে ওয়েবসাইটের লেখা, সব ছবি, স্টল ও খাবার পরিবর্তন করুন।" data-en="Edit all text, photos, stalls and food items here.">এখান থেকে ওয়েবসাইটের লেখা, ছবি, স্টল ও খাবার পরিবর্তন করুন।</div></div><button class="btn" onclick="closeAdmin()">✕ Close</button></div>
   <p class="small">Firebase চালু ও Admin login সফল হলে পরিবর্তনগুলি অনলাইনে সেভ হবে এবং অন্য দর্শকরাও দেখতে পাবেন। Offline অবস্থায় পরিবর্তন শুধু এই ফোনে থাকতে পারে।</p>
   <div class="admin-tabbar" role="tablist" aria-label="Admin sections">
    <button type="button" class="admin-tab active" id="adminTabMain" role="tab" aria-selected="true" onclick="showAdminTab('main')">Main Settings</button>
    <button type="button" class="admin-tab" id="adminTabMenuCard" role="tab" aria-selected="false" onclick="showAdminTab('menuCard')">Menu Card</button>
+   <button type="button" class="admin-tab" id="adminTabMoments" role="tab" aria-selected="false" onclick="showAdminTab('moments')">Special Moments Photos</button>
+   <button type="button" class="admin-tab" id="adminTabStalls" role="tab" aria-selected="false" onclick="showAdminTab('stalls')">Food Stalls Photos</button>
+   <button type="button" class="admin-tab" id="adminTabFood" role="tab" aria-selected="false" onclick="showAdminTab('food')">Food Menu Photos</button>
+   <button type="button" class="admin-tab" id="adminTabFamily" role="tab" aria-selected="false" onclick="showAdminTab('family')">Family Photos</button>
   </div>
   <section id="adminPanelMain" class="admin-tab-panel">
   <h3>💍 Opening Cover Photo / বর-কনের প্রথম ছবি</h3>
@@ -572,6 +584,26 @@ body .music-box{display:none!important}
      <button class="btn" type="button" onclick="removeMomentIntroPhoto()">🗑 Remove Image</button>
     </div>
    </div>
+  </section>
+  <section id="adminPanelMoments" class="admin-tab-panel" hidden>
+   <h3>📸 Special Moments — ছবি যোগ / বদল / মুছুন</h3>
+   <p class="small">প্রতিটি Special Moments বিভাগের সর্বোচ্চ ৬টি ছবি এখানে পরিচালনা করুন। বিভাগের নাম ও বর্ণনা Main Settings-এ আগের মতোই থাকবে।</p>
+   <div id="adminMomentPhotoFields"></div>
+  </section>
+  <section id="adminPanelStalls" class="admin-tab-panel" hidden>
+   <h3>🍢 Food Stalls — ছবি যোগ / বদল / মুছুন</h3>
+   <p class="small">প্রতিটি স্টলের সর্বোচ্চ ৬টি ছবি এখানে পরিচালনা করুন। স্টলের নাম Main Settings-এ আগের মতোই Edit করা যাবে।</p>
+   <div id="adminStallPhotoFields"></div>
+  </section>
+  <section id="adminPanelFood" class="admin-tab-panel" hidden>
+   <h3>🍽️ Food Menu — ছবি যোগ / বদল / মুছুন</h3>
+   <p class="small">প্রতিটি খাবারের বিভাগের সর্বোচ্চ ৬টি ছবি এখানে পরিচালনা করুন। খাবারের নাম ও তালিকা Main Settings-এ আগের মতোই Edit করা যাবে।</p>
+   <div id="adminFoodPhotoFields"></div>
+  </section>
+  <section id="adminPanelFamily" class="admin-tab-panel" hidden>
+   <h3>👨‍👩‍👧 Family Photos — ছবি যোগ / বদল / মুছুন</h3>
+   <p class="small">পরিবারের ছবিগুলি এখানে পরিচালনা করুন। পরিবারের বার্তা Main Settings-এ আগের মতোই থাকবে।</p>
+   <div id="adminFamilyPhotoFields"></div>
   </section>
  </div>
 </div>
@@ -726,10 +758,8 @@ function applyLanguageInPlace(){
 }
 function applyStatic(){document.querySelectorAll("[data-bn][data-en]").forEach(el=>{el.textContent=el.dataset[lang]});document.getElementById("heroNames").textContent=txt(data.names);document.getElementById("heroTag").textContent=txt(data.heroTag);document.getElementById("receptionHeading").textContent=txt(data.receptionHeading);document.getElementById("receptionSub").textContent=txt(data.receptionSub);document.getElementById("foodHeading").textContent=txt(data.foodHeading);document.getElementById("foodSub").textContent=txt(data.foodSub);document.getElementById("familyHeading").textContent=txt(data.familyHeading);document.getElementById("familyMessage").innerHTML=esc(txt(data.familyMessage)).replace(/\n/g,"<br>")}
 function photoCard(photo,owner,idx,label){
- let has=!!photo;
- if(!has && !adminMode)return "";
- let picker=`<input type="file" accept="image/*" onchange="uploadPhoto(event,'${owner}',${idx})">`;
- return `<div class="photo-card ${has?"":"empty"}">${has?`<img src="${photo}" alt="${esc(label)}"><div class="photo-caption">${esc(label)}</div>${adminMode?`<button class="remove-photo" onclick="event.stopPropagation();removePhoto('${owner}',${idx})">✕ Remove</button><label class="upload-label">${lang==="bn"?"ছবি বদলান":"Change photo"}${picker}</label>`:""}`:`<label class="photo-placeholder"><b>＋</b>${esc(label)}<br><span>${lang==="bn"?"ছবি যোগ করতে চাপুন":"Tap to add photo"}</span>${picker}</label>`}</div>`;
+ if(!photo)return "";
+ return `<div class="photo-card"><img src="${esc(photo)}" alt="${esc(label)}"><div class="photo-caption">${esc(label)}</div></div>`;
 }
 function sixPhotos(arr,owner,label){let out="";for(let i=0;i<6;i++)out+=photoCard(arr[i]||"",owner,i,label+" "+(i+1));return out}
 function renderSlides(){let nav="",body="";data.slides.forEach((s,i)=>{nav+=`<button class="dot ${i===currentSlide?"active":""}" aria-label="Slide ${i+1}" onclick="showSlide(${i})"></button>`;body+=`<article class="slide ${i===currentSlide?"active":""}"><div class="section-head"><h2>${esc(txt(s.title))}</h2><p>${esc(txt(s.sub))}</p></div><div class="photo-grid">${sixPhotos(s.photos,"slide:"+i,txt(s.title))}</div></article>`});document.getElementById("slideNav").innerHTML=nav;document.getElementById("slides").innerHTML=body}
@@ -810,8 +840,12 @@ async function uploadPhoto(ev,owner,idx){
   const [type,n]=owner.split(":");
   const url=await uploadToCloudinary(f,"image");
   const arr=type==="slide"?data.slides[+n].photos:type==="stall"?data.stalls[+n].photos:type==="food"?(data.food[+n].photos||(data.food[+n].photos=[])):data.familyPhotos;
-  arr[idx]=url;await persist();render();
+  const oldUrl=arr[idx]||"";arr[idx]=url;
+  const result=await persist();
+  if(result==="failed"){arr[idx]=oldUrl;toast("ছবি Cloud-এ সেভ হয়নি। আবার চেষ্টা করুন।");return;}
+  render();buildAdmin();saveNotice(result,"ছবি / Photo");
  }catch(e){console.error("PHOTO UPLOAD ERROR:",e);toast("ছবি আপলোড হয়নি | "+(e.message||String(e)));}
+ finally{ev.target.value="";}
 }
 const MUSIC_DB="AnirbanSweetyMedia",MUSIC_STORE="media";let musicUrl=null;
 function openMediaDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(MUSIC_DB,1);req.onupgradeneeded=()=>req.result.createObjectStore(MUSIC_STORE);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
@@ -891,7 +925,16 @@ async function removeSong(){
  data.musicPlaylist=[];data.songTitle="";data.musicUrl="";currentPlaylistIndex=0;
  const result=await persist();await loadSong();buildAdmin();saveNotice(result,"সব গান / All songs");
 }
-async function removePhoto(owner,idx){if(!currentUser||!adminMode){toast("Admin login required");return;}let [type,n]=owner.split(":");let arr=type==="slide"?data.slides[+n].photos:type==="stall"?data.stalls[+n].photos:type==="food"?(data.food[+n].photos||(data.food[+n].photos=[])):data.familyPhotos;arr[idx]="";await persist();render()}
+async function removePhoto(owner,idx){
+ if(!currentUser||!adminMode){toast("Admin login required");return;}
+ if(!confirm("এই ছবিটি মুছে ফেলবেন? / Delete this photo?"))return;
+ let [type,n]=owner.split(":");
+ let arr=type==="slide"?data.slides[+n].photos:type==="stall"?data.stalls[+n].photos:type==="food"?(data.food[+n].photos||(data.food[+n].photos=[])):data.familyPhotos;
+ const oldUrl=arr[idx]||"";arr[idx]="";
+ const result=await persist();
+ if(result==="failed"){arr[idx]=oldUrl;toast("ছবি মুছে ফেলা সেভ হয়নি। আবার চেষ্টা করুন।");return;}
+ render();buildAdmin();saveNotice(result,"ছবি মুছে ফেলা / Photo deleted");
+}
 let qrNotificationFirstSnapshot=true;
 function startQrAdminNotifications(){
  if(!cloudReady||!db||!currentUser||!adminMode)return;
@@ -920,14 +963,30 @@ function beginWedding(){const cover=document.getElementById("welcomeCover");if(c
 function startExperience(){const a=document.getElementById("weddingAudio");if(a.src){a.play().catch(()=>toast("গান চালাতে আবার Play চাপুন"));}else{toast("এখনও গান যোগ করা হয়নি");}if(!autoOn){autoOn=true;startAuto();render();}document.getElementById("moments").scrollIntoView({behavior:"smooth"});}
 function field(label,key,val,area=false){return `<div class="field"><label>${label}</label>${area?`<textarea data-key="${key}">${esc(val)}</textarea>`:`<input data-key="${key}" value="${esc(val)}">`}</div>`}
 function showAdminTab(tab){
- const isMenu=tab==="menuCard";
- const main=document.getElementById("adminPanelMain"),menu=document.getElementById("adminPanelMenuCard");
- const mainBtn=document.getElementById("adminTabMain"),menuBtn=document.getElementById("adminTabMenuCard");
- if(main)main.hidden=isMenu;
- if(menu)menu.hidden=!isMenu;
- if(mainBtn){mainBtn.classList.toggle("active",!isMenu);mainBtn.setAttribute("aria-selected",String(!isMenu));}
- if(menuBtn){menuBtn.classList.toggle("active",isMenu);menuBtn.setAttribute("aria-selected",String(isMenu));}
- if(isMenu)renderMomentIntroAdminPreview();
+ const tabs=["main","menuCard","moments","stalls","food","family"];
+ tabs.forEach(name=>{
+  const panel=document.getElementById("adminPanel"+name.charAt(0).toUpperCase()+name.slice(1));
+  const button=document.getElementById("adminTab"+name.charAt(0).toUpperCase()+name.slice(1));
+  if(panel)panel.hidden=name!==tab;
+  if(button){button.classList.toggle("active",name===tab);button.setAttribute("aria-selected",String(name===tab));}
+ });
+ if(tab==="menuCard")renderMomentIntroAdminPreview();
+ if(["moments","stalls","food","family"].includes(tab))renderAdminPhotoManagers();
+}
+function adminPhotoCard(owner,idx,photo,label){
+ const safeLabel=esc(label);
+ if(photo)return `<div class="admin-photo-item"><img src="${esc(photo)}" alt="${safeLabel}"><div class="photo-caption">${safeLabel}</div><div class="row-actions"><label class="btn gold">📷 ${lang==="bn"?"ছবি বদলান":"Change photo"}<input type="file" accept="image/*" style="display:none" onchange="uploadPhoto(event,'${owner}',${idx})"></label><button type="button" class="btn" onclick="removePhoto('${owner}',${idx})">🗑 ${lang==="bn"?"মুছুন":"Delete"}</button></div></div>`;
+ return `<div class="admin-photo-item admin-photo-empty"><div class="admin-cover-placeholder">${safeLabel}<br>${lang==="bn"?"ছবি যোগ করা হয়নি":"No photo added"}</div><label class="btn gold">＋ ${lang==="bn"?"ছবি যোগ করুন":"Add photo"}<input type="file" accept="image/*" style="display:none" onchange="uploadPhoto(event,'${owner}',${idx})"></label></div>`;
+}
+function renderAdminPhotoManagers(){
+ const moments=document.getElementById("adminMomentPhotoFields");
+ if(moments)moments.innerHTML=data.slides.map((slide,i)=>`<div class="admin-row"><strong>${esc(txt(slide.title))}</strong><div class="photo-grid admin-photo-grid">${Array.from({length:6},(_,j)=>adminPhotoCard("slide:"+i,j,(slide.photos||[])[j]||"",txt(slide.title)+" "+(j+1))).join("")}</div></div>`).join("");
+ const stalls=document.getElementById("adminStallPhotoFields");
+ if(stalls)stalls.innerHTML=data.stalls.map((stall,i)=>`<div class="admin-row"><strong>${esc(txt(stall.name))}</strong><div class="photo-grid admin-photo-grid">${Array.from({length:6},(_,j)=>adminPhotoCard("stall:"+i,j,(stall.photos||[])[j]||"",txt(stall.name)+" "+(j+1))).join("")}</div></div>`).join("");
+ const foods=document.getElementById("adminFoodPhotoFields");
+ if(foods)foods.innerHTML=data.food.map((category,i)=>`<div class="admin-row"><strong>${esc(txt(category.name))}</strong><div class="photo-grid admin-photo-grid">${Array.from({length:6},(_,j)=>adminPhotoCard("food:"+i,j,(category.photos||[])[j]||"",txt(category.name)+" "+(j+1))).join("")}</div></div>`).join("");
+ const family=document.getElementById("adminFamilyPhotoFields");
+ if(family)family.innerHTML=`<div class="admin-row"><strong>${lang==="bn"?"পরিবারের ছবি":"Family photos"}</strong><div class="photo-grid admin-photo-grid">${Array.from({length:6},(_,j)=>adminPhotoCard("family",j,(data.familyPhotos||[])[j]||"",(lang==="bn"?"স্বাগতম আমন্ত্রণ":"A Warm Welcome")+" "+(j+1))).join("")}</div></div>`;
 }
 function renderMomentIntroAdminPreview(){
  const box=document.getElementById("momentIntroAdminPreview");if(!box)return;
@@ -964,6 +1023,7 @@ function buildAdmin(){
  renderCoverAdminPreview();
  renderMomentIntroAdminPreview();
  renderMusicAdmin();
+ renderAdminPhotoManagers();
  let m=document.getElementById("mainFields");m.innerHTML=
  field("বর-কনের নাম বাংলা","names.bn",data.names.bn)+field("Couple names English","names.en",data.names.en)+
  field("প্রথম পাতার লেখা বাংলা","heroTag.bn",data.heroTag.bn,true)+field("Opening text English","heroTag.en",data.heroTag.en,true)+
