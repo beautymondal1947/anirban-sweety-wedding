@@ -44,6 +44,16 @@ button,input,textarea{font:inherit}button{cursor:pointer}
 .footer{text-align:center;padding:35px 16px 55px;color:#cbb69b;font-size:12px}
 .admin{display:none;position:fixed;inset:0;z-index:50;background:#090605f2;overflow:auto;padding:14px}
 .admin.open{display:block}.admin-wrap{max-width:900px;margin:0 auto;background:#1b1210;border:1px solid #d8b66b88;border-radius:18px;padding:16px}
+.admin-tabbar{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 12px;padding-bottom:10px;border-bottom:1px solid #6f5135}
+.admin-tab{border:1px solid #d7b46a88;background:#241714;color:var(--cream);border-radius:999px;padding:10px 16px;font-size:13px;cursor:pointer}
+.admin-tab.active{background:linear-gradient(135deg,#f3d99c,#bd8740);color:#25150d;border-color:transparent;font-weight:700}
+.admin-tab-panel[hidden]{display:none!important}
+.moment-intro-admin-preview{min-height:120px;display:flex;align-items:center;justify-content:center;border:1px dashed #9c7848;border-radius:12px;padding:8px;background:#120b0d}
+.moment-intro-admin-preview img{display:block;max-width:100%;max-height:320px;object-fit:contain;border-radius:8px}
+#momentIntroDisplay{position:fixed;inset:0;z-index:10020;background:linear-gradient(145deg,#4b1723,#140b10);display:none;align-items:center;justify-content:center;padding:12px}
+#momentIntroDisplay.show{display:flex}
+#momentIntroDisplay img{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;animation:momentIntroFade .55s ease both}
+@keyframes momentIntroFade{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
 .admin-head{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:-14px;background:#1b1210;padding:10px 0;z-index:2}
 .admin h2{color:var(--gold);font-family:"Playfair Display",serif;margin:0}
 .admin h3{color:var(--gold);margin:22px 0 8px}
@@ -522,6 +532,11 @@ body .music-box{display:none!important}
  <div class="admin-wrap">
   <div class="admin-head"><div><h2>MASTER EDIT PANEL</h2><div class="small" data-bn="এখান থেকে ওয়েবসাইটের লেখা, ছবি, স্টল ও খাবার পরিবর্তন করুন।" data-en="Edit all text, photos, stalls and food items here.">এখান থেকে ওয়েবসাইটের লেখা, ছবি, স্টল ও খাবার পরিবর্তন করুন।</div></div><button class="btn" onclick="closeAdmin()">✕ Close</button></div>
   <p class="small">Firebase চালু ও Admin login সফল হলে পরিবর্তনগুলি অনলাইনে সেভ হবে এবং অন্য দর্শকরাও দেখতে পাবেন। Offline অবস্থায় পরিবর্তন শুধু এই ফোনে থাকতে পারে।</p>
+  <div class="admin-tabbar" role="tablist" aria-label="Admin sections">
+   <button type="button" class="admin-tab active" id="adminTabMain" role="tab" aria-selected="true" onclick="showAdminTab('main')">Main Settings</button>
+   <button type="button" class="admin-tab" id="adminTabMenuCard" role="tab" aria-selected="false" onclick="showAdminTab('menuCard')">Menu Card</button>
+  </div>
+  <section id="adminPanelMain" class="admin-tab-panel">
   <h3>💍 Opening Cover Photo / বর-কনের প্রথম ছবি</h3>
   <div class="admin-row">
    <p class="small">QR কোড স্ক্যান করলে প্রথমে এই ছবিটি দেখা যাবে। Admin Panel থেকে যেকোনো সময় ছবি Upload বা Change করতে পারবেন।</p>
@@ -546,6 +561,18 @@ body .music-box{display:none!important}
   <h3>খাবারের বিভাগ / Food Categories <span id="foodCount" class="small"></span> <button class="btn gold" id="addFoodBtn" onclick="addFoodCategory()">＋ Add Category</button> <button class="btn" onclick="saveFoodCategories()">💾 Save Categories</button></h3><div id="foodFields"></div>
   <h3>পরিবারের বার্তা / Family Message</h3><div id="familyFields"></div>
   <div class="row-actions"><button class="btn gold" onclick="saveAll()">Save Changes</button><button class="btn" onclick="logoutAdmin()">Logout</button><button class="btn" onclick="exportBackup()">Download Backup</button><label class="btn">Restore Backup<input type="file" accept="application/json" style="display:none" onchange="importBackup(event)"></label><button class="btn" onclick="resetAll()">Reset Demo Content</button></div>
+  </section>
+  <section id="adminPanelMenuCard" class="admin-tab-panel" hidden>
+   <h3>🖼️ Menu Card / Special Moments-এর আগের ছবি</h3>
+   <div class="admin-row">
+    <p class="small">Special Moments শুরু হওয়ার ঠিক আগে এই ছবিটি ৩ সেকেন্ড দেখানো হবে। এখানে ছবি Upload বা Change করতে পারবেন। ছবি না থাকলে আগের মতোই Special Moments শুরু হবে।</p>
+    <div id="momentIntroAdminPreview" class="moment-intro-admin-preview"></div>
+    <div class="row-actions">
+     <label class="btn gold">📷 Upload / Change Image<input id="momentIntroPhotoInput" type="file" accept="image/*" style="display:none" onchange="uploadMomentIntroPhoto(event)"></label>
+     <button class="btn" type="button" onclick="removeMomentIntroPhoto()">🗑 Remove Image</button>
+    </div>
+   </div>
+  </section>
  </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -601,7 +628,7 @@ async function uploadToCloudinary(file, resourceType="image"){
 }
 const WA_NUMBER="918240214646";
 const defaultData={
- lang:"bn",songTitle:"",musicUrl:"",musicPlaylist:[],coverPhoto:"",names:{bn:"অনির্বাণ ♥ সুইটি",en:"Anirban ♥ Sweety"},
+ lang:"bn",songTitle:"",musicUrl:"",musicPlaylist:[],coverPhoto:"",momentIntroPhoto:"",names:{bn:"অনির্বাণ ♥ সুইটি",en:"Anirban ♥ Sweety"},
  heroTag:{bn:"দুটি মন, একসাথে নতুন স্বপ্নের পথে। আপনাদের উপস্থিতি ও আশীর্বাদ আমাদের আনন্দকে পূর্ণতা দেবে।",en:"Two hearts, one beautiful journey. Your presence and blessings will make our celebration complete."},
  slides:[
   {title:{bn:"আমাদের গল্প",en:"Our Story"},sub:{bn:"দুটি হৃদয়ের সুন্দর পথচলা",en:"The beautiful journey of two hearts"},photos:[]},
@@ -892,8 +919,50 @@ async function logoutAdmin(){try{await auth.signOut();}catch(e){}adminMode=false
 function beginWedding(){const cover=document.getElementById("welcomeCover");if(cover)cover.style.display="none";startExperience();}
 function startExperience(){const a=document.getElementById("weddingAudio");if(a.src){a.play().catch(()=>toast("গান চালাতে আবার Play চাপুন"));}else{toast("এখনও গান যোগ করা হয়নি");}if(!autoOn){autoOn=true;startAuto();render();}document.getElementById("moments").scrollIntoView({behavior:"smooth"});}
 function field(label,key,val,area=false){return `<div class="field"><label>${label}</label>${area?`<textarea data-key="${key}">${esc(val)}</textarea>`:`<input data-key="${key}" value="${esc(val)}">`}</div>`}
+function showAdminTab(tab){
+ const isMenu=tab==="menuCard";
+ const main=document.getElementById("adminPanelMain"),menu=document.getElementById("adminPanelMenuCard");
+ const mainBtn=document.getElementById("adminTabMain"),menuBtn=document.getElementById("adminTabMenuCard");
+ if(main)main.hidden=isMenu;
+ if(menu)menu.hidden=!isMenu;
+ if(mainBtn){mainBtn.classList.toggle("active",!isMenu);mainBtn.setAttribute("aria-selected",String(!isMenu));}
+ if(menuBtn){menuBtn.classList.toggle("active",isMenu);menuBtn.setAttribute("aria-selected",String(isMenu));}
+ if(isMenu)renderMomentIntroAdminPreview();
+}
+function renderMomentIntroAdminPreview(){
+ const box=document.getElementById("momentIntroAdminPreview");if(!box)return;
+ box.innerHTML=data.momentIntroPhoto?`<img src="${esc(data.momentIntroPhoto)}" alt="Menu Card preview">`:`<div class="admin-cover-placeholder">এখনও Menu Card ছবি Upload করা হয়নি</div>`;
+}
+async function uploadMomentIntroPhoto(ev){
+ const f=ev.target.files&&ev.target.files[0];if(!f)return;
+ if(!currentUser||!adminMode){toast("Admin login required");ev.target.value="";return;}
+ if(!f.type.startsWith("image/")){toast("একটি ছবি বেছে নিন / Choose an image");ev.target.value="";return;}
+ try{
+  toast("Menu Card ছবি আপলোড হচ্ছে...");
+  const url=await uploadToCloudinary(f,"image");
+  const oldUrl=data.momentIntroPhoto||"";data.momentIntroPhoto=url;
+  const result=await persist();
+  if(result==="failed"){data.momentIntroPhoto=oldUrl;try{localStorage.setItem("asWeddingV3",JSON.stringify(data));}catch(_){}toast("ছবি Cloud-এ সেভ হয়নি। আবার চেষ্টা করুন।");return;}
+  renderMomentIntroAdminPreview();
+  toast(result==="cloud"?"Menu Card ছবি অনলাইনে সেভ হয়েছে":"Menu Card ছবি এই ডিভাইসে সেভ হয়েছে");
+  if(oldUrl&&oldUrl!==url)await deleteCloudFile(oldUrl);
+ }catch(e){console.error("MENU CARD IMAGE UPLOAD ERROR:",e);toast("Menu Card upload failed | "+(e.message||String(e)));}
+ finally{ev.target.value="";}
+}
+async function removeMomentIntroPhoto(){
+ if(!currentUser||!adminMode){toast("Admin login required");return;}
+ if(!data.momentIntroPhoto){toast("কোনও Menu Card ছবি নেই");return;}
+ if(!confirm("Menu Card ছবিটি সরিয়ে দেবেন?"))return;
+ const oldUrl=data.momentIntroPhoto;data.momentIntroPhoto="";
+ const result=await persist();
+ if(result==="failed"){data.momentIntroPhoto=oldUrl;try{localStorage.setItem("asWeddingV3",JSON.stringify(data));}catch(_){}toast("ছবি সরানো সেভ হয়নি। আবার চেষ্টা করুন।");return;}
+ renderMomentIntroAdminPreview();
+ if(oldUrl)await deleteCloudFile(oldUrl);
+ toast("Menu Card ছবি সরানো হয়েছে");
+}
 function buildAdmin(){
  renderCoverAdminPreview();
+ renderMomentIntroAdminPreview();
  renderMusicAdmin();
  let m=document.getElementById("mainFields");m.innerHTML=
  field("বর-কনের নাম বাংলা","names.bn",data.names.bn)+field("Couple names English","names.en",data.names.en)+
@@ -1119,6 +1188,22 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
     const root=document.scrollingElement||document.documentElement;
     momentsSequenceRunning=true;scrolling=false;if(rafId)cancelAnimationFrame(rafId);rafId=0;previousTime=0;
     root.scrollTop+=section.getBoundingClientRect().top-8;
+    if(data&&data.momentIntroPhoto){
+      let intro=document.getElementById('momentIntroDisplay');
+      if(!intro){
+        intro=document.createElement('div');intro.id='momentIntroDisplay';intro.setAttribute('aria-label','Menu Card image');
+        intro.innerHTML='<img alt="Menu Card">';document.body.appendChild(intro);
+      }
+      const introImg=intro.querySelector('img');introImg.src=data.momentIntroPhoto;
+      let introLoaded=false;
+      try{
+        if(introImg.decode){await Promise.race([introImg.decode(),delay(5000)]);introLoaded=!!introImg.naturalWidth;}
+        else introLoaded=await new Promise(resolve=>{introImg.onload=()=>resolve(true);introImg.onerror=()=>resolve(false);setTimeout(()=>resolve(false),5000);});
+      }catch(_){introLoaded=false;}
+      if(introLoaded){intro.classList.add('show');await wait(3000);intro.classList.remove('show');}
+      introImg.removeAttribute('src');
+      if(!momentsSequenceRunning)return;
+    }
     section.classList.add('moments-sequence-active','moment-title-phase');
     const pageEffect='effect-book-page';
     for(let si=0;si<slideCount&&momentsSequenceRunning;si++){
