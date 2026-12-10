@@ -1429,7 +1429,7 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
 @media(prefers-reduced-motion:reduce){#moments .photo-card.moment-playing.effect-book-page{animation-duration:.01ms!important}#presentedByQ.q-pop-show{animation:none!important}}
 </style>
 
-
+</body></html>
 
 <style id="final-unified-book-turn-and-opening-caption">
 #openingPortraitOverlay{overflow:hidden!important;flex-direction:column!important;gap:0!important}
@@ -1453,6 +1453,7 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
 @media(max-width:620px){.opening-portrait-caption{bottom:calc(5vh + env(safe-area-inset-bottom,0px));padding:14px 12px 18px}.opening-portrait-caption strong{font-size:clamp(26px,8vw,38px)}.opening-portrait-caption span{font-size:14px}.stall-sequence-active .photo-card.stall-playing,.food-sequence-active .photo-card.stall-playing,.family-sequence-active .photo-card.stall-playing{height:68dvh!important;min-height:58dvh!important}.stall-sequence-active .photo-card.stall-playing .photo-caption,.food-sequence-active .photo-card.stall-playing .photo-caption,.family-sequence-active .photo-card.stall-playing .photo-caption{width:min(72vw,420px)!important;max-width:calc(100vw - 116px)!important;font-size:12px!important}}
 @media(prefers-reduced-motion:reduce){#moments .photo-card.moment-playing.effect-book-page,.stall-sequence-active .photo-card.stall-playing.effect-book-page,.food-sequence-active .photo-card.stall-playing.effect-book-page,.family-sequence-active .photo-card.stall-playing.effect-book-page{animation-duration:.01ms!important}}
 </style>
+
 <style id="final-slower-real-book-page-turn">
 /* Slow, visible page-turn for each photo; override reduced-motion shortcuts for this requested presentation. */
 #moments .photo-card.moment-playing.effect-book-page,
@@ -1467,6 +1468,7 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
   animation:bookPageSheen 2.55s ease-out both!important;
 }
 </style>
+
 <style id="final-corrected-start-and-photo-page-turn">
 /* Strong selector intentionally overrides the earlier momentPhotoIn animation. */
 #moments.moments-sequence-active .slide.active .photo-card.moment-playing.effect-book-page img,
@@ -1485,5 +1487,3 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
 }
 .cover-start:disabled{opacity:.72!important;cursor:wait!important;filter:saturate(.75)}
 </style>
-
-</body></html>
