@@ -390,11 +390,7 @@ body .music-box{display:none!important}
 <div id="celebrationParticles" aria-hidden="true"></div>
 <div id="welcomeCover">
  <div class="cover-shell">
-  <div class="cover-language">
-   <button class="pill active" id="coverBnBtn" onclick="setLang('bn')">বাংলা</button>
-   <button class="pill" id="coverEnBtn" onclick="setLang('en')">ENGLISH</button>
-  </div>
-  <div class="cover-kicker">✦ WITH LOVE & BLESSINGS ✦</div>
+<div class="cover-kicker">✦ WITH LOVE & BLESSINGS ✦</div>
   <div class="cover-portrait" id="coverPortrait">
    <img id="coverPhotoDisplay" alt="Anirban and Sweety wedding portrait">
    <div class="cover-placeholder" id="coverPhotoPlaceholder">
@@ -535,12 +531,14 @@ body .music-box{display:none!important}
     <button class="btn" onclick="removeCoverPhoto()">Remove Cover Photo</button>
    </div>
   </div>
-  <h3>🎵 গান যোগ করুন / Add Wedding Song</h3>
+  <h3>🎵 গানের তালিকা / Wedding Playlist</h3>
+  <div id="musicPlaylistFields"></div>
   <div class="admin-row">
-   <div class="field"><label>গানের নাম / Song title</label><input id="songTitleInput" placeholder="যেমন: আমাদের প্রিয় গান / Song name"></div>
-   <div class="field"><label>মোবাইল থেকে গান বেছে নিন / Choose audio file</label><input id="songFileInput" type="file" accept="audio/*"></div>
-   <div class="row-actions"><button class="btn gold" onclick="saveSong()">গান সেভ করুন / Save Song</button><button class="btn" onclick="removeSong()">গান মুছুন / Remove Song</button></div>
-   <p class="small">MP3, M4A বা সমর্থিত অডিও ফাইল বেছে নিন। Firebase সেটআপ হলে গান সবার জন্য অনলাইনে সেভ হবে।</p>
+   <strong>＋ নতুন গান যোগ করুন / Add Another Song</strong>
+   <div class="field"><label>গানের নাম / Song title</label><input id="playlistSongTitle" placeholder="গানের নাম লিখুন / Enter song title"></div>
+   <div class="field"><label>মোবাইল থেকে গান বেছে নিন / Choose audio file</label><input id="playlistSongFile" type="file" accept="audio/*"></div>
+   <div class="row-actions"><button class="btn gold" onclick="addPlaylistSong()">গান যোগ ও সেভ করুন / Add & Save Song</button></div>
+   <p class="small">গানগুলি তালিকার ক্রম অনুযায়ী চলবে। একটি গান থাকলে সেটিই বারবার শুরু হবে। প্রতিটি গানের নাম বদলানো, ফাইল বদলানো ও মুছে ফেলার আলাদা অপশন থাকবে।</p>
   </div>
   <h3>মূল লেখা / Main Text</h3><div id="mainFields" class="field-grid"></div>
   <h3>স্লাইডের নাম ও লেখা / Slide Titles</h3><div id="slideFields"></div>
@@ -557,11 +555,6 @@ body .music-box{display:none!important}
  <img id="lightboxImage" alt="Wedding memory">
  <button class="lb-next" type="button" aria-label="Next photo">›</button>
  <div class="lb-caption" id="lightboxCaption"></div>
-</div>
-
-<div id="visitorLangDock" aria-label="Language selection">
-  <button type="button" onclick="setLang('bn')">বাংলা</button>
-  <button type="button" onclick="setLang('en')">ENGLISH</button>
 </div>
 <nav id="visitorSocialDock" aria-label="Social media links">
   <a href="https://www.facebook.com/share/1AJ3vYDHHM/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer">📘 FACEBOOK</a>
@@ -584,7 +577,7 @@ const FIREBASE_CONFIG = {
   measurementId: "G-6YNQBV0NYK"
 };
 const ADMIN_EMAIL = "beauty.mondal1947@gmail.com";
-let cloudReady=false,auth=null,db=null,currentUser=null,cloudUnsubscribe=null,adminMode=false,seedStarted=false;
+let cloudReady=false,auth=null,db=null,currentUser=null,cloudUnsubscribe=null,adminMode=false,seedStarted=false,qrEventUnsubscribe=null;
 try {
   cloudReady = !!(FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.includes("PASTE_") && FIREBASE_CONFIG.projectId && !FIREBASE_CONFIG.projectId.includes("PASTE_"));
   if(cloudReady){firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();db=firebase.firestore();}
@@ -608,7 +601,7 @@ async function uploadToCloudinary(file, resourceType="image"){
 }
 const WA_NUMBER="918240214646";
 const defaultData={
- lang:"bn",songTitle:"",musicUrl:"",coverPhoto:"",names:{bn:"অনির্বাণ ♥ সুইটি",en:"Anirban ♥ Sweety"},
+ lang:"bn",songTitle:"",musicUrl:"",musicPlaylist:[],coverPhoto:"",names:{bn:"অনির্বাণ ♥ সুইটি",en:"Anirban ♥ Sweety"},
  heroTag:{bn:"দুটি মন, একসাথে নতুন স্বপ্নের পথে। আপনাদের উপস্থিতি ও আশীর্বাদ আমাদের আনন্দকে পূর্ণতা দেবে।",en:"Two hearts, one beautiful journey. Your presence and blessings will make our celebration complete."},
  slides:[
   {title:{bn:"আমাদের গল্প",en:"Our Story"},sub:{bn:"দুটি হৃদয়ের সুন্দর পথচলা",en:"The beautiful journey of two hearts"},photos:[]},
@@ -635,7 +628,7 @@ const defaultData={
  familyMessage:{bn:"দুটি মন আজ বাঁধল ঘর,\nআনন্দে ভরুক জীবনভর।\nআপনাদের আশীর্বাদ, স্নেহ আর ভালোবাসায়\nনতুন পথচলা হোক মধুময়।\nএসেছেন বলে ধন্য আমরা—ভালো থাকুন সবাই।",en:"Two hearts begin a life together,\nMay joy stay with them forever.\nWith your blessings, affection and love,\nMay their journey shine bright from above.\nThank you for being part of our celebration."},
  familyPhotos:[]
 };
-let data=loadData(),lang=(new URLSearchParams(location.search).get("source")==="qr"?"bn":(localStorage.getItem("asWeddingLanguage")==="en"?"en":"bn")),currentSlide=0,autoTimer=null,autoOn=false;
+let data=loadData(),lang=(new URLSearchParams(location.search).get("source")==="qr"?"bn":(localStorage.getItem("asWeddingLanguage")==="en"?"en":"bn")),currentSlide=0,autoTimer=null,autoOn=false,currentPlaylistIndex=0;
 function enableWeddingStartButton(){
  const btn=document.querySelector('.cover-start');
  if(!btn)return;
@@ -644,7 +637,11 @@ function enableWeddingStartButton(){
  btn.textContent=lang==='bn'?(btn.dataset.bn||'▶ অনুষ্ঠান শুরু করুন'):(btn.dataset.en||'▶ Start Celebration');
 }
 
-(data.food||[]).forEach(c=>{if(!Array.isArray(c.photos))c.photos=[];});if(!data.musicUrl)data.musicUrl="";
+(data.food||[]).forEach(c=>{if(!Array.isArray(c.photos))c.photos=[];});
+if(!Array.isArray(data.musicPlaylist))data.musicPlaylist=[];
+if(data.musicUrl && !data.musicPlaylist.some(song=>song&&song.url===data.musicUrl))data.musicPlaylist.unshift({title:data.songTitle||"Wedding Song",url:data.musicUrl});
+if(data.musicPlaylist.length){data.musicUrl=data.musicPlaylist[0].url;data.songTitle=data.musicPlaylist[0].title||"Wedding Song";}
+if(!data.musicUrl)data.musicUrl="";
 function clone(x){return JSON.parse(JSON.stringify(x))}
 function loadData(){try{return Object.assign(clone(defaultData),JSON.parse(localStorage.getItem("asWeddingV3")||"{}"))}catch(e){return clone(defaultData)}}
 async function persist(){
@@ -662,15 +659,43 @@ function setLang(l){
  lang=(l==="en"?"en":"bn");
  try{localStorage.setItem("asWeddingLanguage",lang)}catch(e){}
  document.documentElement.lang=lang;
- document.getElementById("bnBtn").classList.toggle("active",lang==="bn");
- document.getElementById("enBtn").classList.toggle("active",lang==="en");
- const qrLabel=document.querySelector(".qr-counter-label");if(qrLabel)qrLabel.textContent=lang==="bn"?"QR স্ক্যান":"QR SCANS";
- document.getElementById("coverBnBtn").classList.toggle("active",lang==="bn");
- document.getElementById("coverEnBtn").classList.toggle("active",lang==="en");
- render();
+ const bn=document.getElementById("bnBtn"),en=document.getElementById("enBtn");
+ if(bn)bn.classList.toggle("active",lang==="bn");
+ if(en)en.classList.toggle("active",lang==="en");
+ applyLanguageInPlace();
  const scrollBtn=document.getElementById("pageScrollControl");
- if(scrollBtn)scrollBtn.textContent=(scrollBtn.textContent.startsWith("⏸")?"⏸ ":"▶ ")+(lang==="bn"?"স্ক্রল থামান":"Pause Scroll");
- if(window.restartWeddingForLanguage)window.restartWeddingForLanguage();
+ if(scrollBtn){
+  const active=scrollBtn.textContent.startsWith("Ⅱ")||scrollBtn.textContent.startsWith("⏸");
+  scrollBtn.textContent=(active?"Ⅱ ":"▶ ")+(lang==="bn"?(active?"স্ক্রল থামান":"স্ক্রল চালান"):(active?"Pause Scroll":"Resume Scroll"));
+ }
+}
+function applyLanguageInPlace(){
+ applyStatic();
+ const qrLabel=document.querySelector(".qr-counter-label");
+ if(qrLabel)qrLabel.textContent=lang==="bn"?"QR স্ক্যান":"QR SCANS";
+ document.querySelectorAll("#slides .slide").forEach((el,i)=>{
+  const item=data.slides[i];if(!item)return;
+  const h=el.querySelector(".section-head h2"),p=el.querySelector(".section-head p");
+  if(h)h.textContent=txt(item.title);if(p)p.textContent=txt(item.sub);
+  el.querySelectorAll(".photo-caption").forEach((cap,j)=>cap.textContent=txt(item.title)+" "+(j+1));
+ });
+ document.querySelectorAll("#stallList .stall-card").forEach((el,i)=>{
+  const item=data.stalls[i];if(!item)return;
+  const h=el.querySelector("h3");if(h)h.textContent=txt(item.name);
+  el.querySelectorAll(".photo-caption").forEach((cap,j)=>cap.textContent=txt(item.name)+" "+(j+1));
+ });
+ document.querySelectorAll("#foodList .food-card").forEach((el,i)=>{
+  const item=data.food[i];if(!item)return;
+  const h=el.querySelector("h3");if(h)h.textContent=txt(item.name);
+  const lis=el.querySelectorAll("ul li");(item.items||[]).forEach((dish,j)=>{if(lis[j])lis[j].textContent=txt(dish)});
+  el.querySelectorAll(".photo-caption").forEach((cap,j)=>cap.textContent=txt(item.name)+" "+(j+1));
+ });
+ document.querySelectorAll("#familyPhotos .photo-caption").forEach((cap,j)=>cap.textContent=(lang==="bn"?"স্বাগতম আমন্ত্রণ":"A Warm Welcome")+" "+(j+1));
+ renderFoodMenu();
+ const auto=document.getElementById("autoBtn");
+ if(auto)auto.textContent=autoOn?(lang==="bn"?"⏸ অটো প্লে বন্ধ":"⏸ Pause Auto Play"):(lang==="bn"?"▶ অটো প্লে চালু":"▶ Start Auto Play");
+ const start=document.querySelector(".cover-start");
+ if(start&&!start.disabled)start.textContent=lang==="bn"?(start.dataset.bn||"▶ অনুষ্ঠান শুরু করুন"):(start.dataset.en||"▶ Start Celebration");
 }
 function applyStatic(){document.querySelectorAll("[data-bn][data-en]").forEach(el=>{el.textContent=el.dataset[lang]});document.getElementById("heroNames").textContent=txt(data.names);document.getElementById("heroTag").textContent=txt(data.heroTag);document.getElementById("receptionHeading").textContent=txt(data.receptionHeading);document.getElementById("receptionSub").textContent=txt(data.receptionSub);document.getElementById("foodHeading").textContent=txt(data.foodHeading);document.getElementById("foodSub").textContent=txt(data.foodSub);document.getElementById("familyHeading").textContent=txt(data.familyHeading);document.getElementById("familyMessage").innerHTML=esc(txt(data.familyMessage)).replace(/\n/g,"<br>")}
 function photoCard(photo,owner,idx,label){
@@ -763,31 +788,113 @@ async function uploadPhoto(ev,owner,idx){
 }
 const MUSIC_DB="AnirbanSweetyMedia",MUSIC_STORE="media";let musicUrl=null;
 function openMediaDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(MUSIC_DB,1);req.onupgradeneeded=()=>req.result.createObjectStore(MUSIC_STORE);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
-async function saveSong(){
- const f=document.getElementById("songFileInput").files[0];if(!f){toast("আগে একটি গান বেছে নিন / Choose a song first");return;}
- if(!currentUser||!cloudReady){toast("Firebase Admin login/setup required");return;}
+function renderMusicAdmin(){
+ const box=document.getElementById("musicPlaylistFields");if(!box)return;
+ const list=Array.isArray(data.musicPlaylist)?data.musicPlaylist:[];
+ box.innerHTML=list.length?list.map((song,i)=>`<div class="admin-row">
+  <strong>গান ${i+1} / Song ${i+1}</strong>
+  <div class="field"><label>গানের নাম / Song title</label><input id="playlistTitle${i}" value="${esc(song.title||"")}" maxlength="140"></div>
+  <div class="field"><label>নতুন অডিও দিয়ে বদলান / Replace audio file</label><input type="file" accept="audio/*" onchange="replacePlaylistSong(${i},event)"></div>
+  <div class="row-actions"><button class="btn gold" onclick="savePlaylistTitle(${i})">নাম সেভ করুন / Save title</button><button class="btn" onclick="removePlaylistSong(${i})">গান মুছুন / Remove song</button></div>
+ </div>`).join(""):`<p class="small">এখনও কোনো গান যোগ করা হয়নি / No songs added yet.</p>`;
+}
+async function addPlaylistSong(){
+ const f=document.getElementById("playlistSongFile")?.files?.[0];
+ const title=document.getElementById("playlistSongTitle")?.value.trim();
+ if(!f){toast("আগে একটি গান বেছে নিন / Choose an audio file first");return;}
+ if(!currentUser||!adminMode||!cloudReady){toast("Firebase Admin login required");return;}
  if(!f.type.startsWith("audio/")){toast("অডিও ফাইল বেছে নিন / Choose an audio file");return;}
  try{
-  toast("গান আপলোড হচ্ছে...");
-  data.musicUrl=await uploadToCloudinary(f,"video");
-  data.songTitle=document.getElementById("songTitleInput").value.trim()||f.name;
-  await persist();await loadSong();toast("গান লাইভ সেভ হয়েছে");
- }catch(e){console.error("SONG UPLOAD ERROR:",e);toast("গান সেভ হয়নি | "+(e.message||String(e)));}
+  toast("গান আপলোড হচ্ছে / Uploading song...");
+  const url=await uploadToCloudinary(f,"video");
+  if(!Array.isArray(data.musicPlaylist))data.musicPlaylist=[];
+  data.musicPlaylist.push({title:title||f.name,url});
+  if(data.musicPlaylist.length===1)currentPlaylistIndex=0;
+  const result=await persist();await loadSong();buildAdmin();
+  saveNotice(result,"নতুন গান / New song");
+ }catch(e){console.error("PLAYLIST ADD ERROR:",e);toast("গান যোগ হয়নি / "+(e.message||String(e)));}
 }
-async function loadSong(){const audio=document.getElementById("weddingAudio");if(data.musicUrl){audio.src=data.musicUrl;audio.style.display="block";document.getElementById("musicTitle").textContent=data.songTitle||"Wedding song";}else{audio.removeAttribute("src");audio.style.display="none";document.getElementById("musicTitle").textContent="এখনও কোনো গান যোগ করা হয়নি / No song added yet";}const ti=document.getElementById("songTitleInput");if(ti)ti.value=data.songTitle||"";}
-async function removeSong(){if(!currentUser){toast("Admin login required");return;}const oldMusicUrl=data.musicUrl;data.songTitle="";data.musicUrl="";await persist();await deleteCloudFile(oldMusicUrl);await loadSong();toast("গান মুছে ফেলা হয়েছে / Song removed");}
+async function replacePlaylistSong(index,ev){
+ const f=ev.target.files&&ev.target.files[0];if(!f)return;
+ if(!currentUser||!adminMode||!cloudReady){toast("Firebase Admin login required");return;}
+ if(!f.type.startsWith("audio/")){toast("অডিও ফাইল বেছে নিন / Choose an audio file");return;}
+ try{
+  toast("গান বদলানো হচ্ছে / Replacing song...");
+  const url=await uploadToCloudinary(f,"video");
+  data.musicPlaylist[index].url=url;
+  if(!data.musicPlaylist[index].title)data.musicPlaylist[index].title=f.name;
+  const result=await persist();await loadSong();buildAdmin();saveNotice(result,"গান / Song");
+ }catch(e){console.error("PLAYLIST REPLACE ERROR:",e);toast("গান বদলানো যায়নি / "+(e.message||String(e)));}
+}
+async function savePlaylistTitle(index){
+ if(!currentUser||!adminMode){toast("Admin login required");return;}
+ const input=document.getElementById("playlistTitle"+index);if(!input)return;
+ data.musicPlaylist[index].title=input.value.trim()||("Song "+(index+1));
+ const result=await persist();await loadSong();buildAdmin();saveNotice(result,"গানের নাম / Song title");
+}
+async function removePlaylistSong(index){
+ if(!currentUser||!adminMode)return;
+ if(!Array.isArray(data.musicPlaylist)||!data.musicPlaylist[index])return;
+ data.musicPlaylist.splice(index,1);
+ if(currentPlaylistIndex>=data.musicPlaylist.length)currentPlaylistIndex=Math.max(0,data.musicPlaylist.length-1);
+ const result=await persist();await loadSong();buildAdmin();saveNotice(result,"গান / Song");
+}
+async function saveSong(){return addPlaylistSong();}
+async function loadSong(){
+ const audio=document.getElementById("weddingAudio");
+ const playlist=Array.isArray(data.musicPlaylist)?data.musicPlaylist.filter(x=>x&&x.url):[];
+ if(playlist.length){
+  currentPlaylistIndex=Math.max(0,Math.min(currentPlaylistIndex,playlist.length-1));
+  const song=playlist[currentPlaylistIndex];
+  if(audio.src!==song.url){audio.src=song.url;audio.load();}
+  audio.style.display="block";
+  document.getElementById("musicTitle").textContent=(currentPlaylistIndex+1)+". "+(song.title||"Wedding song");
+  data.musicUrl=playlist[0].url;data.songTitle=playlist[0].title||"Wedding song";
+ }else if(data.musicUrl){
+  if(audio.src!==data.musicUrl){audio.src=data.musicUrl;audio.load();}
+  audio.style.display="block";
+  document.getElementById("musicTitle").textContent=data.songTitle||"Wedding song";
+ }else{
+  audio.pause();audio.removeAttribute("src");audio.load();audio.style.display="none";
+  document.getElementById("musicTitle").textContent="এখনও কোনো গান যোগ করা হয়নি / No song added yet";
+ }
+}
+async function removeSong(){
+ if(!currentUser||!adminMode){toast("Admin login required");return;}
+ data.musicPlaylist=[];data.songTitle="";data.musicUrl="";currentPlaylistIndex=0;
+ const result=await persist();await loadSong();buildAdmin();saveNotice(result,"সব গান / All songs");
+}
 async function removePhoto(owner,idx){if(!currentUser||!adminMode){toast("Admin login required");return;}let [type,n]=owner.split(":");let arr=type==="slide"?data.slides[+n].photos:type==="stall"?data.stalls[+n].photos:type==="food"?(data.food[+n].photos||(data.food[+n].photos=[])):data.familyPhotos;arr[idx]="";await persist();render()}
-function openAdmin(){if(!cloudReady){document.getElementById("loginStatus").textContent="প্রথমে Firebase project ও Web App config বসাতে হবে।";document.getElementById("loginBox").style.display="flex";return;}if(!ADMIN_EMAIL || ADMIN_EMAIL.includes("PASTE_")){document.getElementById("loginStatus").textContent="HTML-এর ADMIN_EMAIL-এ আপনার Admin email বসান।";document.getElementById("loginBox").style.display="flex";return;}if(!currentUser){document.getElementById("loginBox").style.display="flex";return;}adminMode=true;document.getElementById("admin").classList.add("open");buildAdmin();render();}
-function closeAdmin(){document.getElementById("admin").classList.remove("open");render()}
+let qrNotificationFirstSnapshot=true;
+function startQrAdminNotifications(){
+ if(!cloudReady||!db||!currentUser||!adminMode)return;
+ if(qrEventUnsubscribe)qrEventUnsubscribe();
+ qrNotificationFirstSnapshot=true;
+ try{
+  if("Notification" in window && Notification.permission==="default")Notification.requestPermission().catch(()=>{});
+  qrEventUnsubscribe=db.collection("qrScanEvents").orderBy("createdAt","desc").limit(1).onSnapshot(snapshot=>{
+   if(qrNotificationFirstSnapshot){qrNotificationFirstSnapshot=false;return;}
+   snapshot.docChanges().forEach(change=>{
+    if(change.type!=="added")return;
+    const msg="নতুন QR Scan হয়েছে / New QR scan received";
+    if(typeof toast==="function")toast(msg);
+    if("Notification" in window && Notification.permission==="granted"){try{new Notification("Anirban ♥ Sweety",{body:msg});}catch(e){}}
+   });
+  },err=>console.warn("QR admin notification listener:",err));
+ }catch(e){console.warn("QR notifications unavailable:",e);}
+}
+function stopQrAdminNotifications(){if(qrEventUnsubscribe){qrEventUnsubscribe();qrEventUnsubscribe=null;}}
+function openAdmin(){if(!cloudReady){document.getElementById("loginStatus").textContent="প্রথমে Firebase project ও Web App config বসাতে হবে।";document.getElementById("loginBox").style.display="flex";return;}if(!ADMIN_EMAIL || ADMIN_EMAIL.includes("PASTE_")){document.getElementById("loginStatus").textContent="HTML-এর ADMIN_EMAIL-এ আপনার Admin email বসান।";document.getElementById("loginBox").style.display="flex";return;}if(!currentUser){document.getElementById("loginBox").style.display="flex";return;}adminMode=true;document.getElementById("admin").classList.add("open");buildAdmin();startQrAdminNotifications();render();}
+function closeAdmin(){document.getElementById("admin").classList.remove("open");stopQrAdminNotifications();render()}
 function closeLogin(){document.getElementById("loginBox").style.display="none";}
-async function loginAdmin(){const email=document.getElementById("adminEmail").value.trim(),pass=document.getElementById("adminPassword").value;const status=document.getElementById("loginStatus");if(!email||!pass){status.textContent="Email ও password দিন।";return;}try{await auth.signInWithEmailAndPassword(email,pass);closeLogin();adminMode=true;document.getElementById("admin").classList.add("open");buildAdmin();render();}catch(e){status.textContent="Login failed: "+(e.code||e.message);}}
-async function logoutAdmin(){try{await auth.signOut();}catch(e){}adminMode=false;document.getElementById("admin").classList.remove("open");render();}
+async function loginAdmin(){const email=document.getElementById("adminEmail").value.trim(),pass=document.getElementById("adminPassword").value;const status=document.getElementById("loginStatus");if(!email||!pass){status.textContent="Email ও password দিন।";return;}try{await auth.signInWithEmailAndPassword(email,pass);closeLogin();adminMode=true;document.getElementById("admin").classList.add("open");buildAdmin();startQrAdminNotifications();render();}catch(e){status.textContent="Login failed: "+(e.code||e.message);}}
+async function logoutAdmin(){try{await auth.signOut();}catch(e){}adminMode=false;stopQrAdminNotifications();document.getElementById("admin").classList.remove("open");render();}
 function beginWedding(){const cover=document.getElementById("welcomeCover");if(cover)cover.style.display="none";startExperience();}
 function startExperience(){const a=document.getElementById("weddingAudio");if(a.src){a.play().catch(()=>toast("গান চালাতে আবার Play চাপুন"));}else{toast("এখনও গান যোগ করা হয়নি");}if(!autoOn){autoOn=true;startAuto();render();}document.getElementById("moments").scrollIntoView({behavior:"smooth"});}
 function field(label,key,val,area=false){return `<div class="field"><label>${label}</label>${area?`<textarea data-key="${key}">${esc(val)}</textarea>`:`<input data-key="${key}" value="${esc(val)}">`}</div>`}
 function buildAdmin(){
  renderCoverAdminPreview();
- const songTitle=document.getElementById("songTitleInput");if(songTitle)songTitle.value=data.songTitle||"";
+ renderMusicAdmin();
  let m=document.getElementById("mainFields");m.innerHTML=
  field("বর-কনের নাম বাংলা","names.bn",data.names.bn)+field("Couple names English","names.en",data.names.en)+
  field("প্রথম পাতার লেখা বাংলা","heroTag.bn",data.heroTag.bn,true)+field("Opening text English","heroTag.en",data.heroTag.en,true)+
@@ -957,7 +1064,21 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
   window.coverMusicToggle=toggleMusic;
   musicBtn.addEventListener('click',toggleMusic);
   audio.addEventListener('play',()=>{updateMusicButton();keepScreenAwake();});
-  audio.addEventListener('pause',updateMusicButton);audio.addEventListener('ended',updateMusicButton);
+  audio.addEventListener('pause',updateMusicButton);
+  audio.addEventListener('ended',async()=>{
+    const playlist=Array.isArray(data.musicPlaylist)?data.musicPlaylist.filter(song=>song&&song.url):[];
+    if(playlist.length){
+      currentPlaylistIndex=playlist.length>1?(currentPlaylistIndex+1)%playlist.length:0;
+      const next=playlist[currentPlaylistIndex];
+      audio.src=next.url;audio.load();
+      const title=document.getElementById('musicTitle');
+      if(title)title.textContent=(currentPlaylistIndex+1)+'. '+(next.title||'Wedding song');
+      try{await audio.play();}catch(err){console.warn('Next wedding song could not autoplay:',err);updateMusicButton();}
+    }else if(audio.src){
+      audio.currentTime=0;
+      try{await audio.play();}catch(err){console.warn('Wedding song repeat blocked:',err);updateMusicButton();}
+    }
+  });
 
   function updateScrollButton(){
     scrollBtn.textContent=(playbackPaused||(!scrolling&&!momentsSequenceRunning&&!cardSequenceRunning&&!familySequenceRunning)?'▶ ':'Ⅱ ')+(isBn()?'স্ক্রল চালান':'Resume Scroll');
@@ -1259,6 +1380,10 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
         if(!snap.exists)tx.set(ref,{count:1});
         else tx.update(ref,{count:firebase.firestore.FieldValue.increment(1)});
       }).catch(err=>{console.error("QR counter increment:",err);countEl.title="QR count update failed: "+(err.code||err.message||"unknown");});
+      // Store a minimal scan event so an open Admin Panel can show a live alert.
+      // Firestore rules must allow anonymous create and Admin-only read on qrScanEvents.
+      firebase.firestore().collection("qrScanEvents").add({createdAt:firebase.firestore.FieldValue.serverTimestamp()})
+        .catch(err=>console.warn("QR scan event could not be saved:",err));
       // Keep the QR attribution during this page load only; do not alter the shareable URL/history.
     }
   }
