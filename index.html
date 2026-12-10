@@ -1119,45 +1119,13 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
     if(root.scrollTop>=root.scrollHeight-window.innerHeight-2){root.scrollTop=0;momentsSequenceDone=false;familySequenceDone=false;document.querySelectorAll('.stall-card,.food-card').forEach(card=>delete card.dataset.sequenceDone);}
     playbackPaused=false;scrolling=true;previousTime=0;updateScrollButton();rafId=requestAnimationFrame(scrollFrame);
   }
-  scrollBtn.addEventListener('click',()=>{if(!playbackPaused&&(scrolling||momentsSequenceRunning||cardSequenceRunning||familySequenceRunning||startTimer)){pausePlayback();if(audio&&!audio.paused)audio.pause();document.querySelectorAll('video').forEach(video=>{if(!video.paused)video.pause();});updateMusicButton();}else{resumeMediaFromScreenTap();}});
-  // Manual scrolling pauses only automatic scrolling; music/video continue.
+  scrollBtn.addEventListener('click',()=>{if(!playbackPaused&&(scrolling||momentsSequenceRunning||cardSequenceRunning||familySequenceRunning||startTimer))pausePlayback();else resumePlayback();});
+  // Wheel gestures and actual finger movement pause; a tap never affects playback.
   window.addEventListener('wheel',e=>{if(e.deltaY<0)resetSequencesForUpwardReview();pausePlayback();scheduleAutoResume();},{passive:true});
-  let screenTapTimer=0,lastScreenTap=0;
-  // Only the two dedicated playback buttons are excluded from the page tap gesture.
-  // Photo thumbnails and the opened lightbox image remain part of the screen gesture,
-  // so one tap pauses media/scroll and a second tap resumes without cancelling gallery navigation.
-  function isPlaybackControl(target){return !!(target&&target.closest&&target.closest('#pageScrollControl,#floatingMusic,button,input,select,textarea,label,a'));}
-  async function resumeMediaFromScreenTap(){
-    if(audio&&audio.src&&audio.paused){try{await audio.play();}catch(err){console.info('Audio resume requires a user gesture',err);}}
-    document.querySelectorAll('video').forEach(video=>{if(video.paused){const result=video.play();if(result&&result.catch)result.catch(()=>{});}});
-    resumePlayback();updateMusicButton();
-  }
-  function pauseMediaFromScreenTap(){
-    pausePlayback();
-    if(audio&&!audio.paused)audio.pause();
-    document.querySelectorAll('video').forEach(video=>{if(!video.paused)video.pause();});
-    updateMusicButton();
-  }
-  // One tap on the page pauses scroll + media. A quick second tap resumes them.
-  // Dedicated Music and Scroll buttons retain their independent controls.
-  document.addEventListener('click',e=>{
-    if(isPlaybackControl(e.target)||!document.body.classList.contains('experience-started'))return;
-    const now=Date.now();
-    if(now-lastScreenTap<450){
-      lastScreenTap=0;if(screenTapTimer){clearTimeout(screenTapTimer);screenTapTimer=0;}
-      resumeMediaFromScreenTap();
-    }else{
-      lastScreenTap=now;
-      if(screenTapTimer)clearTimeout(screenTapTimer);
-      screenTapTimer=setTimeout(()=>{screenTapTimer=0;lastScreenTap=0;pauseMediaFromScreenTap();},450);
-    }
-  },true);
   let touchMoved=false,touchOnControl=false;
   window.addEventListener('touchstart',e=>{
     touchMoved=false;const target=e.target;
-    // Do not classify photos/lightbox as controls: vertical finger movement over them
-    // must still be allowed to scroll the page normally.
-    touchOnControl=!!(target&&target.closest&&target.closest('#pageScrollControl,#floatingMusic,button,a,input,label,select,textarea'));
+    touchOnControl=!!(target&&target.closest&&target.closest('#pageScrollControl,#floatingMusic,#visitorLangDock,#visitorSocialDock,button,a,input,label,#photoLightbox'));
     touchStartY=e.touches&&e.touches.length?e.touches[0].clientY:0;lastTouchY=touchStartY;
   },{passive:true});
   window.addEventListener('touchmove',e=>{
@@ -1461,7 +1429,7 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
 @media(prefers-reduced-motion:reduce){#moments .photo-card.moment-playing.effect-book-page{animation-duration:.01ms!important}#presentedByQ.q-pop-show{animation:none!important}}
 </style>
 
-</body></html>
+
 
 <style id="final-unified-book-turn-and-opening-caption">
 #openingPortraitOverlay{overflow:hidden!important;flex-direction:column!important;gap:0!important}
@@ -1485,7 +1453,6 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
 @media(max-width:620px){.opening-portrait-caption{bottom:calc(5vh + env(safe-area-inset-bottom,0px));padding:14px 12px 18px}.opening-portrait-caption strong{font-size:clamp(26px,8vw,38px)}.opening-portrait-caption span{font-size:14px}.stall-sequence-active .photo-card.stall-playing,.food-sequence-active .photo-card.stall-playing,.family-sequence-active .photo-card.stall-playing{height:68dvh!important;min-height:58dvh!important}.stall-sequence-active .photo-card.stall-playing .photo-caption,.food-sequence-active .photo-card.stall-playing .photo-caption,.family-sequence-active .photo-card.stall-playing .photo-caption{width:min(72vw,420px)!important;max-width:calc(100vw - 116px)!important;font-size:12px!important}}
 @media(prefers-reduced-motion:reduce){#moments .photo-card.moment-playing.effect-book-page,.stall-sequence-active .photo-card.stall-playing.effect-book-page,.food-sequence-active .photo-card.stall-playing.effect-book-page,.family-sequence-active .photo-card.stall-playing.effect-book-page{animation-duration:.01ms!important}}
 </style>
-
 <style id="final-slower-real-book-page-turn">
 /* Slow, visible page-turn for each photo; override reduced-motion shortcuts for this requested presentation. */
 #moments .photo-card.moment-playing.effect-book-page,
@@ -1500,7 +1467,6 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
   animation:bookPageSheen 2.55s ease-out both!important;
 }
 </style>
-
 <style id="final-corrected-start-and-photo-page-turn">
 /* Strong selector intentionally overrides the earlier momentPhotoIn animation. */
 #moments.moments-sequence-active .slide.active .photo-card.moment-playing.effect-book-page img,
@@ -1519,3 +1485,5 @@ document.querySelectorAll(".section,.hero,.footer").forEach(el=>{el.classList.ad
 }
 .cover-start:disabled{opacity:.72!important;cursor:wait!important;filter:saturate(.75)}
 </style>
+
+</body></html>
